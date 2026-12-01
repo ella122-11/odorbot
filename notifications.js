@@ -165,3 +165,46 @@ window.updateNotificationButton = function() {
 };
 
 document.addEventListener("DOMContentLoaded", updateNotificationButton);
+
+// ============================================
+// ODORBOT CRITICAL AMMONIA ALERT
+// ============================================
+
+let criticalAlertActive = false;
+
+window.checkOdorBotCriticalNotification = function(nh3) {
+
+    const CRITICAL_THRESHOLD = 1.0;
+
+    if (!Number.isFinite(nh3)) return;
+
+    // Trigger only when ammonia reaches critical
+    if (nh3 >= CRITICAL_THRESHOLD && !criticalAlertActive) {
+
+        criticalAlertActive = true;
+
+        console.log("CRITICAL AMMONIA DETECTED:", nh3);
+
+        if (Notification.permission === "granted") {
+
+            new Notification("⚠️ ODORBOT CRITICAL ALERT", {
+                body: "Critical ammonia detected: " +
+                      nh3.toFixed(1) +
+                      " ppm. Immediate attention is recommended.",
+                icon: "./logo.png"
+            });
+
+        } else {
+
+            console.warn("Notifications are not permitted.");
+
+        }
+    }
+
+    // Reset alert when ammonia goes below critical
+    if (nh3 < CRITICAL_THRESHOLD) {
+
+        criticalAlertActive = false;
+
+    }
+};
