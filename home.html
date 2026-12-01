@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="icon" type="image/png" href="logo.png"/>
-
 <title>OdorBot Monitoring Website</title>
 
 <style>
@@ -571,8 +571,9 @@ footer {
         </div>
 
         <div class="splash-title">ODORBOT</div>
+
         <p class="splash-subtitle">
-            Initializing restroom ammonia monitoring &amp; odor control workspace...
+            Initializing restroom ammonia monitoring and odor control workspace...
         </p>
 
         <div class="splash-progress-track">
@@ -621,6 +622,9 @@ footer {
     </div>
 </header>
 
+<!-- ================= MAIN CONTENT ================= -->
+
+
 <main>
 
     <div class="page-heading">
@@ -630,57 +634,197 @@ footer {
 
     <div class="grid">
 
+        <!-- ABOUT ODORBOT -->
         <div class="card span-8 status-card">
+
             <div class="card-title">
-                <h3>OdorBot System</h3>
+                <h3>About the System</h3>
                 <span>Overview</span>
             </div>
 
-            <h2 class="big-heading">OdorBot System</h2>
+            <h2 class="big-heading">Intelligent Odor Monitoring & Control</h2>
 
             <p class="body-copy">
-                Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here.
+                OdorBot is an automated restroom monitoring and odor management
+                system designed to detect ammonia and assist in maintaining
+                a more comfortable restroom environment. By combining sensor-based
+                monitoring with automated ventilation and deodorizing mechanisms,
+                the system provides a practical approach to odor management.
             </p>
+
+            <div style="margin-top:22px; padding:18px; background:rgba(255,255,255,0.55); border-radius:16px;">
+
+                <h3 style="font-size:14px; margin-bottom:8px;">
+                    How OdorBot Works
+                </h3>
+
+                <p class="body-copy">
+                    The system monitors ammonia levels in the air. When the
+                    detected concentration reaches the configured threshold,
+                    the exhaust fan activates and directs air through a
+                    carbonized rice husk filtration medium. A misting mechanism
+                    also disperses lemon peel oil as a supplementary deodorizing
+                    component. Sensor readings and system information can be
+                    viewed through the OdorBot web dashboard.
+                </p>
+
+            </div>
+
         </div>
 
+        <!-- SYSTEM LOGO -->
         <div class="card span-4">
+
             <div class="card-title">
                 <h3>System Emblem</h3>
                 <span>OdorBot</span>
             </div>
 
             <div class="logo-showcase">
-                <img src="logo.png" alt="OdorBot Logo" onerror="this.style.display='none'">
+                <img src="logo.png" alt="OdorBot Logo"
+                     onerror="this.style.display='none'">
             </div>
+
+            <p class="body-copy" style="text-align:center; margin-top:14px;">
+                Smart Odor Monitoring System
+            </p>
+
         </div>
 
-        <div class="card span-5 aroma-card">
-            <div class="card-title">
-                <h3>Feature Preview</h3>
-                <span>Visual</span>
-            </div>
+        <!-- KEY FEATURES -->
+        <div class="card span-12 timer-card">
 
-            <div class="picture-holder" aria-label="Picture placeholder">
-                <span>Feature Preview Graphic</span>
-            </div>
-        </div>
-
-        <div class="card span-7 timer-card">
             <div class="card-title">
-                <h3>Capabilities</h3>
+                <h3>System Capabilities</h3>
                 <span>Key Features</span>
             </div>
 
-            <h2 class="section-heading">Key Features</h2>
+            <h2 class="section-heading">Designed for Smarter Odor Management</h2>
 
-            <p class="body-copy">
-                Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here. Enter Description here.
+            <p class="body-copy" style="margin-bottom:22px;">
+                Integrated monitoring and odor-control functions designed
+                to support automated restroom environmental management.
             </p>
+
+            <!-- FEATURE GRID -->
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+                gap:14px;
+            ">
+
+                <!-- FEATURE 1 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">◉</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Ammonia Detection
+                    </h3>
+                    <p class="body-copy">
+                        Monitors ammonia concentration in the surrounding air
+                        to identify changes in restroom air quality.
+                    </p>
+                </div>
+
+                <!-- FEATURE 2 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">↗</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Automated Ventilation
+                    </h3>
+                    <p class="body-copy">
+                        Activates the exhaust fan when ammonia readings
+                        reach the configured trigger level.
+                    </p>
+                </div>
+
+                <!-- FEATURE 3 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">◆</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Natural Filtration
+                    </h3>
+                    <p class="body-copy">
+                        Uses carbonized rice husk as a filtration material
+                        within the system's air-treatment pathway.
+                    </p>
+                </div>
+
+                <!-- FEATURE 4 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">✦</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Deodorizing Misting
+                    </h3>
+                    <p class="body-copy">
+                        Disperses lemon peel oil through a misting
+                        mechanism as a supplementary odor-control measure.
+                    </p>
+                </div>
+
+                <!-- FEATURE 5 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">◌</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Reservoir Monitoring
+                    </h3>
+                    <p class="body-copy">
+                        Tracks the misting reservoir water level so users
+                        can monitor available liquid supply.
+                    </p>
+                </div>
+
+                <!-- FEATURE 6 -->
+                <div style="
+                    background:rgba(255,255,255,0.75);
+                    padding:18px;
+                    border-radius:16px;
+                    border:1px solid var(--border);
+                ">
+                    <div style="font-size:22px; margin-bottom:10px;">▤</div>
+                    <h3 style="font-size:14px; margin-bottom:6px;">
+                        Digital Monitoring
+                    </h3>
+                    <p class="body-copy">
+                        Provides a web dashboard for sensor readings,
+                        system status, monitoring history, and usage analytics.
+                    </p>
+                </div>
+
+            </div>
+
         </div>
 
     </div>
 
 </main>
+
+
+<!-- ================= FOOTER ================= -->
 
 <footer>
     ODORBOT MONITORING SYSTEM &bull; Smart Odor Monitoring
@@ -688,6 +832,7 @@ footer {
 
 <script>
 // ================= SPLASH SCREEN =================
+
 (function initSplash() {
     const splash = document.getElementById("splashScreen");
     const statusText = document.getElementById("splashStatus");
@@ -706,6 +851,7 @@ footer {
     function dismissSplash() {
         if (dismissed) return;
         dismissed = true;
+
         sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
         splash.classList.add("is-hiding");
         document.body.classList.remove("splash-active");
@@ -733,6 +879,7 @@ footer {
 })();
 
 // ================= MOBILE MENU =================
+
 const toggleBtn = document.querySelector(".menu-toggle");
 const nav = document.querySelector("nav.primary");
 
@@ -742,6 +889,7 @@ toggleBtn.addEventListener("click", () => {
 });
 
 // ================= PHILIPPINE DATE & TIME =================
+
 function updateDateTime() {
     const now = new Date();
 
