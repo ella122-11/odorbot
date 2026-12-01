@@ -1128,6 +1128,11 @@ function updateAmmoniaReading(nh3) {
         nh3.toFixed(1);
 
     updateAmmoniaStatus(nh3);
+
+    // CHECK CRITICAL AMMONIA NOTIFICATION
+    if (typeof window.checkOdorBotCriticalNotification === "function") {
+        window.checkOdorBotCriticalNotification(nh3);
+    }
 }
 
 // =====================================================
