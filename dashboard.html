@@ -1036,37 +1036,109 @@ function recordReading(nh3, aroma) {
 // AMMONIA STATUS
 // =====================================================
 
+// =====================================================
+// AMMONIA STATUS - 5 LEVEL CLASSIFICATION
+// =====================================================
+
 function updateAmmoniaStatus(nh3) {
 
-    const high = nh3 > AMMONIA_THRESHOLD;
+    let status;
+    let title;
+    let description;
+    let isHigh = false;
 
-    const status = high ? "HIGH" : "NORMAL";
+    // -----------------------------------------------
+    // VERY LOW: 0 to below 5 ppm
+    // -----------------------------------------------
+    if (nh3 < 5) {
 
-    const description = high
-        ? "Ammonia exceeds the configured prototype threshold."
-        : "Ammonia level is below the configured prototype threshold.";
+        status = "VERY LOW";
+        title = "Very Low Ammonia";
+        description = "Ammonia concentration is within the very-low range.";
+
+    }
+
+    // -----------------------------------------------
+    // LOW: 5 to below 10 ppm
+    // -----------------------------------------------
+    else if (nh3 < 10) {
+
+        status = "LOW";
+        title = "Low Ammonia";
+        description = "Ammonia concentration is within the low range.";
+
+    }
+
+    // -----------------------------------------------
+    // NORMAL: 10 to below 15 ppm
+    // -----------------------------------------------
+    else if (nh3 < 15) {
+
+        status = "NORMAL";
+        title = "Normal Ammonia";
+        description = "Ammonia concentration is within the normal monitoring range.";
+
+    }
+
+    // -----------------------------------------------
+    // HIGH: 15 to below 20 ppm
+    // -----------------------------------------------
+    else if (nh3 < 20) {
+
+        status = "HIGH";
+        title = "Elevated Ammonia";
+        description = "Ammonia concentration has reached the high monitoring range.";
+
+        isHigh = true;
+
+    }
+
+    // -----------------------------------------------
+    // CRITICAL: 20 ppm and above
+    // -----------------------------------------------
+    else {
+
+        status = "CRITICAL";
+        title = "Critical Ammonia";
+        description = "Critical ammonia concentration detected. Odor control is recommended.";
+
+        isHigh = true;
+
+    }
+
+    // -----------------------------------------------
+    // HOME PAGE STATUS
+    // -----------------------------------------------
 
     document.getElementById("homeStatus").textContent =
-        high ? "Elevated Ammonia" : "Normal";
+        title;
 
-    document.getElementById("homeStatusText").textContent = status;
+    document.getElementById("homeStatusText").textContent =
+        status;
 
     document.getElementById("homeStatusDescription").textContent =
         description;
 
     document.getElementById("homeStatusPill").className =
-        high ? "status-pill high" : "status-pill";
+        isHigh ? "status-pill high" : "status-pill";
+
+
+    // -----------------------------------------------
+    // DASHBOARD STATUS
+    // -----------------------------------------------
 
     document.getElementById("dashboardStatus").textContent =
-        high ? "Elevated Ammonia" : "Normal";
+        title;
 
-    document.getElementById("dashboardStatusText").textContent = status;
+    document.getElementById("dashboardStatusText").textContent =
+        status;
 
     document.getElementById("dashboardDescription").textContent =
         description;
 
     document.getElementById("dashboardStatusPill").className =
-        high ? "status-pill high" : "status-pill";
+        isHigh ? "status-pill high" : "status-pill";
+
 }
 
 // =====================================================
