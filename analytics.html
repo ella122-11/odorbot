@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -781,50 +782,26 @@ function updateConnectionStatus(connected, message = "") {
 // =====================================================
 
 function normalizeTimestamp(value) {
-
-    if (value === null || value === undefined || value === "") {
-        return null;
-    }
-
-    // Firebase timestamp object
+    if (value === null || value === undefined || value === "") return null;
     if (typeof value === "object") {
-
-        if (value.seconds !== undefined) {
-            value = Number(value.seconds) * 1000;
-        } else {
-            return null;
-        }
+        if (value.seconds !== undefined) value = Number(value.seconds) * 1000;
+        else return null;
     }
-
-    // Numeric timestamps
-    if (typeof value === "number" || !isNaN(Number(value))) {
-
-        let timestamp = Number(value);
-
-        if (!Number.isFinite(timestamp) || timestamp <= 0) {
-            return null;
-        }
-
-        // Convert seconds to milliseconds
-        if (timestamp < 1000000000000) {
-            timestamp *= 1000;
-        }
-
-        return Number.isFinite(new Date(timestamp).getTime())
-            ? timestamp
-            : null;
+    const numeric = Number(value);
+    if (Number.isFinite(numeric)) {
+        if (numeric <= 0) return null;
+        let timestamp;
+        if (numeric >= 1000000000000) timestamp = numeric; // epoch milliseconds
+        else if (numeric >= 1700000000 && numeric <= 4102444800) timestamp = numeric * 1000; // epoch seconds
+        else return null; // reject uptime counters and invalid values
+        const now = Date.now();
+        if (!Number.isFinite(timestamp) || timestamp < 1700000000000 || timestamp > now + 86400000) return null;
+        return timestamp;
     }
-
-    // ISO date strings
     const parsed = Date.parse(value);
-
-    if (!Number.isFinite(parsed)) {
-        return null;
-    }
-
+    if (!Number.isFinite(parsed) || parsed > Date.now() + 86400000) return null;
     return parsed;
 }
-
 
 // =====================================================
 // PHILIPPINE DATE FORMAT
@@ -958,7 +935,9 @@ async function fetchFirebaseData() {
                 range: getAmmoniaRange(nh3),
                 fanOn: record.fanOn ?? false,
                 fanEvent: Number(record.fanEvent ?? 0),
-                fanActivatedAt: fanTimestamp
+                fanActivatedAt: fanTimestamp,
+                nh3AfterActivation: record.nh3AfterActivation == null ? null : Number(record.nh3AfterActivation),
+                activationCompletedAt: normalizeTimestamp(record.activationCompletedAt)
             });
 
         });
@@ -1016,6 +995,8 @@ function mergeFirebaseRecords(firebaseRecords) {
     });
 
     analyticsData = Array.from(map.values())
+        .filter(entry => entry && normalizeTimestamp(entry.timestamp))
+        .map(entry => ({ ...entry, timestamp: normalizeTimestamp(entry.timestamp) }))
         .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
 
     if (analyticsData.length > MAX_HISTORY) {
@@ -1035,14 +1016,13 @@ function mergeFirebaseRecords(firebaseRecords) {
 function getAllReadings() {
 
     return [...analyticsData]
+        .map(entry => entry ? ({ ...entry, timestamp: normalizeTimestamp(entry.timestamp) }) : null)
         .filter(entry =>
             entry &&
             Number.isFinite(Number(entry.nh3)) &&
-            Number.isFinite(Number(entry.timestamp))
+            normalizeTimestamp(entry.timestamp) !== null
         )
-        .sort((a, b) =>
-            Number(a.timestamp) - Number(b.timestamp)
-        );
+        .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
 }
 
 
@@ -1090,11 +1070,24 @@ function getPostActivationReading(entry, readings) {
     const activationTimestamp = normalizeTimestamp(entry.fanActivatedAt);
     if (!activationTimestamp) return null;
 
+    // Prefer the explicit NH3-after-activation value supplied by the ESP8266.
+    const completionTime = normalizeTimestamp(entry.activationCompletedAt);
+    if (completionTime && entry.nh3AfterActivation !== null && entry.nh3AfterActivation !== undefined &&
+        Number.isFinite(Number(entry.nh3AfterActivation))) {
+        return { nh3: Number(entry.nh3AfterActivation), timestamp: completionTime };
+    }
+
+    // Otherwise use the first reading after this activation, bounded by the next fan event.
+    const currentEvent = Number(entry.fanEvent || 0);
+    const laterTimes = readings
+        .filter(r => Number(r.fanEvent || 0) > currentEvent)
+        .map(r => normalizeTimestamp(r.fanActivatedAt))
+        .filter(t => t && t > activationTimestamp);
+    const nextActivation = laterTimes.length ? Math.min(...laterTimes) : Infinity;
     return readings
-        .filter(candidate => Number(candidate.timestamp) > activationTimestamp)
+        .filter(r => Number(r.timestamp) > activationTimestamp && Number(r.timestamp) < nextActivation)
         .sort((a, b) => Number(a.timestamp) - Number(b.timestamp))[0] || null;
 }
-
 
 function renderDetectionTable(readings) {
 
@@ -1117,7 +1110,8 @@ function renderDetectionTable(readings) {
         const fanActivation = formatFanActivation(entry);
         const postActivation = getPostActivationReading(entry, readings);
         const postReadingText = postActivation
-            ? Number(postActivation.nh3).toFixed(2) + " ppm (" + formatPhilippineTime(postActivation.timestamp) + ")"
+            ? Number(postActivation.nh3).toFixed(2) + " ppm" +
+              (postActivation.timestamp ? " (" + formatPhilippineTime(postActivation.timestamp) + ")" : "")
             : "Not available";
 
         const row = document.createElement("tr");
@@ -1318,3 +1312,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </body>
 </html>
+```
