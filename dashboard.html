@@ -1034,8 +1034,11 @@ function recordReading(nh3, aroma) {
 }
 
 // =====================================================
+// AMMONIA STATUS
 // =====================================================
-// AMMONIA STATUS - NOTIFICATION TEST THRESHOLDS
+
+// =====================================================
+// AMMONIA STATUS - 5 LEVEL CLASSIFICATION
 // =====================================================
 
 function updateAmmoniaStatus(nh3) {
@@ -1045,8 +1048,10 @@ function updateAmmoniaStatus(nh3) {
     let description;
     let isHigh = false;
 
-    // VERY LOW: below 0.5 ppm
-    if (nh3 < 0.5) {
+    // -----------------------------------------------
+    // VERY LOW: 0 to below 5 ppm
+    // -----------------------------------------------
+    if (nh3 < 5) {
 
         status = "VERY LOW";
         title = "Very Low Ammonia";
@@ -1054,18 +1059,44 @@ function updateAmmoniaStatus(nh3) {
 
     }
 
-    // HIGH: 0.5 ppm to below 1.0 ppm
-    else if (nh3 < 1.0) {
+    // -----------------------------------------------
+    // LOW: 5 to below 10 ppm
+    // -----------------------------------------------
+    else if (nh3 < 10) {
+
+        status = "LOW";
+        title = "Low Ammonia";
+        description = "Ammonia concentration is within the low range.";
+
+    }
+
+    // -----------------------------------------------
+    // NORMAL: 10 to below 15 ppm
+    // -----------------------------------------------
+    else if (nh3 < 15) {
+
+        status = "NORMAL";
+        title = "Normal Ammonia";
+        description = "Ammonia concentration is within the normal monitoring range.";
+
+    }
+
+    // -----------------------------------------------
+    // HIGH: 15 to below 20 ppm
+    // -----------------------------------------------
+    else if (nh3 < 20) {
 
         status = "HIGH";
         title = "Elevated Ammonia";
-        description = "Elevated ammonia concentration detected.";
+        description = "Ammonia concentration has reached the high monitoring range.";
 
         isHigh = true;
 
     }
 
-    // CRITICAL: 1.0 ppm and above
+    // -----------------------------------------------
+    // CRITICAL: 20 ppm and above
+    // -----------------------------------------------
     else {
 
         status = "CRITICAL";
@@ -1128,11 +1159,6 @@ function updateAmmoniaReading(nh3) {
         nh3.toFixed(1);
 
     updateAmmoniaStatus(nh3);
-
-    // CHECK CRITICAL AMMONIA NOTIFICATION
-    if (typeof window.checkOdorBotCriticalNotification === "function") {
-        window.checkOdorBotCriticalNotification(nh3);
-    }
 }
 
 // =====================================================
