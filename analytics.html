@@ -27,7 +27,11 @@ main{max-width:1400px;padding:30px 5%;margin:auto}.page-heading{margin-bottom:25
 <div class="info-box">Historical ammonia readings are retrieved from Firebase. The graph shows all recorded readings, while the table displays HIGH and CRITICAL detections only. Post-activation readings use the first recorded reading after the OdorBot activation timestamp, when available.</div>
 <div class="grid">
 <div class="card span-12"><div class="card-title"><h3>Ammonia Reading History</h3><span id="chartRecordCount">0 readings</span></div><div class="chart-container"><canvas id="ammoniaChart"></canvas></div><div class="metric-footer">The graph includes all readings. The dashed line marks the 15 ppm OdorBot activation threshold.</div></div>
-<div class="card span-12"><div class="card-title"><h3>High &amp; Critical Detection Records</h3><span id="recordsCount">0 records</span></div><div class="metric-footer" style="margin-bottom:15px;">Only HIGH (15–19.99 ppm) and CRITICAL (20 ppm and above) detections are listed. “Reading After Activation” shows the first saved reading after the activation timestamp, when available.</div><div class="history-table-wrap"><table><thead><tr><th>Date</th><th>Time Recorded</th><th>NH₃ (ppm)</th><th>Ammonia Range</th><th>OdorBot Activated Time</th><th>Reading After Activation</th></tr></thead><tbody id="detectionTable"></tbody></table><div id="detectionEmpty" class="empty-state">No HIGH or CRITICAL ammonia readings recorded yet.</div></div></div>
+<div class="card span-12"><div class="card-title"><h3>High &amp; Critical Detection Records</h3><span id="recordsCount">0 records</span></div><div class="metric-footer" style="margin-bottom:15px;">
+    Only HIGH (3.0–5.0 ppm) and CRITICAL (above 5.0 ppm) detections are listed.
+    “Reading After Activation” shows the first saved reading after the activation timestamp, when available.
+</div>
+    <div class="history-table-wrap"><table><thead><tr><th>Date</th><th>Time Recorded</th><th>NH₃ (ppm)</th><th>Ammonia Range</th><th>OdorBot Activated Time</th><th>Reading After Activation</th></tr></thead><tbody id="detectionTable"></tbody></table><div id="detectionEmpty" class="empty-state">No HIGH or CRITICAL ammonia readings recorded yet.</div></div></div>
 <div class="card span-12"><div class="card-title"><h3>Baseline Monitoring Records</h3><span id="baselineCount">0 records</span></div><div class="metric-footer" style="margin-bottom:15px;">Baseline ammonia readings are saved once per 5-minute interval, independently of OdorBot fan activation and spray events. The first available reading in each interval is used.</div><div class="history-table-wrap"><table><thead><tr><th>Date</th><th>Time Recorded</th><th>NH₃ (ppm)</th><th>Status</th></tr></thead><tbody id="baselineTable"></tbody><div id="baselineEmpty" class="empty-state">Waiting for baseline readings...</div></div></div>
 </div>
 </main>
@@ -41,11 +45,10 @@ const FIREBASE_HISTORY_URL = "https://odorbot-ea9bb-default-rtdb.firebaseio.com/
 const FIREBASE_BASELINE_URL = "https://odorbot-ea9bb-default-rtdb.firebaseio.com/odorbot_baseline.json";
 const REFRESH_INTERVAL = 5000;
 const BASELINE_INTERVAL = 5 * 60 * 1000;
-const AMMONIA_THRESHOLD = 15.0;
-const VERY_LOW_LIMIT = 5.0;
-const LOW_LIMIT = 10.0;
-const HIGH_LIMIT = 15.0;
-const CRITICAL_LIMIT = 20.0;
+const VERY_LOW_LIMIT = 1.0;
+const LOW_LIMIT = 2.0;
+const HIGH_LIMIT = 3.0;
+const CRITICAL_LIMIT = 5.0;
 const ANALYTICS_KEY = "odorbot_analytics_history";
 const MAX_HISTORY = 2000;
 
@@ -62,9 +65,37 @@ function updateDateTime(){const now=new Date();const t=document.getElementById("
 function loadAnalyticsHistory(){try{const saved=localStorage.getItem(ANALYTICS_KEY);if(!saved)return[];const parsed=JSON.parse(saved);return Array.isArray(parsed)?parsed:[]}catch(e){console.error("Analytics history loading error:",e);return[];}}
 function saveAnalyticsHistory(){try{localStorage.setItem(ANALYTICS_KEY,JSON.stringify(analyticsData));}catch(e){console.error("Unable to save analytics history:",e);}}
 // Ammonia status categories
-function getAmmoniaRange(nh3){if(nh3<VERY_LOW_LIMIT)return"Very Low";if(nh3<LOW_LIMIT)return"Low";if(nh3<HIGH_LIMIT)return"Normal";if(nh3<CRITICAL_LIMIT)return"High";return"Critical";}
-function getRangeClass(range){switch(range){case"Very Low":return"very-low";case"Low":return"low";case"High":return"high";case"Critical":return"very-high";default:return"";}}
-function isHighReading(nh3){return nh3>=HIGH_LIMIT;}
+function getAmmoniaRange(nh3) {
+    if (nh3 > CRITICAL_LIMIT) return "Critical";
+    if (nh3 >= HIGH_LIMIT) return "High";
+    if (nh3 >= LOW_LIMIT) return "Normal";
+    if (nh3 >= VERY_LOW_LIMIT) return "Low";
+
+    return "Very Low";
+}
+
+function getRangeClass(range) {
+    switch (range) {
+        case "Very Low":
+            return "very-low";
+
+        case "Low":
+            return "low";
+
+        case "High":
+            return "high";
+
+        case "Critical":
+            return "critical";
+
+        default:
+            return "";
+    }
+}
+
+function isHighReading(nh3) {
+    return nh3 >= HIGH_LIMIT;
+}
 // Normalize timestamps (seconds or milliseconds)
 function normalizeTimestamp(value){if(value===null||value===undefined||value==="")return null;if(typeof value==="object"){if(value.seconds!==undefined)value=Number(value.seconds)*1000;else return null;}const numeric=Number(value);if(Number.isFinite(numeric)){if(numeric<=0)return null;let ts;if(numeric>=1e12)ts=numeric;else if(numeric>=1700000000&&numeric<=4102444800)ts=numeric*1000;else return null;const now=Date.now();if(!Number.isFinite(ts)||ts<1700000000000||ts>now+86400000)return null;return ts;}const parsed=Date.parse(value);if(!Number.isFinite(parsed)||parsed>Date.now()+86400000)return null;return parsed;}
 function formatPhilippineDate(timestamp){const d=new Date(Number(timestamp));if(isNaN(d.getTime()))return"Invalid Date";return d.toLocaleDateString("en-PH",{timeZone:"Asia/Manila",month:"2-digit",day:"2-digit",year:"numeric"});}
@@ -87,7 +118,141 @@ async function fetchBaselineData(){if(baselineFetchInProgress)return;baselineFet
 async function saveNewBaselineIntervals(readings){if(!Array.isArray(readings)||!readings.length)return;const buckets=new Map();readings.slice().sort((a,b)=>a.timestamp-b.timestamp).forEach(entry=>{const ts=normalizeTimestamp(entry.timestamp),nh3=Number(entry.nh3);if(!ts||!Number.isFinite(nh3))return;const bucket=Math.floor(ts/BASELINE_INTERVAL)*BASELINE_INTERVAL;if(!buckets.has(bucket))buckets.set(bucket,{timestamp:ts,nh3});});for(const [bucket,entry]of buckets){const key="baseline_"+bucket;if(baselineData.some(item=>item.key===key))continue;const payload={timestamp:entry.timestamp,nh3:Number(entry.nh3.toFixed(2)),status:getAmmoniaRange(entry.nh3)};try{const response=await fetch("https://odorbot-ea9bb-default-rtdb.firebaseio.com/odorbot_baseline/"+key+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!response.ok)throw new Error("Baseline save HTTP "+response.status);baselineData.push({key,timestamp:entry.timestamp,nh3:payload.nh3,range:payload.status});}catch(error){console.error("Baseline saving error:",error);}}baselineData.sort((a,b)=>b.timestamp-a.timestamp);renderBaselineTable();}
 function renderBaselineTable(){const tbody=document.getElementById("baselineTable"),empty=document.getElementById("baselineEmpty"),count=document.getElementById("baselineCount");if(!tbody||!empty||!count)return;tbody.innerHTML="";const rows=[...baselineData].sort((a,b)=>b.timestamp-a.timestamp);count.textContent=rows.length+(rows.length===1?" record":" records");empty.style.display=rows.length?"none":"block";rows.forEach(entry=>{const row=document.createElement("tr"),range=entry.range||getAmmoniaRange(entry.nh3);[formatPhilippineDate(entry.timestamp),formatPhilippineTime(entry.timestamp),Number(entry.nh3).toFixed(2)+" ppm",range].forEach((value,index)=>{const cell=document.createElement("td");if(index===3){const badge=document.createElement("span");badge.className="status-pill "+getRangeClass(range);badge.textContent=range.toUpperCase();cell.appendChild(badge);}else cell.textContent=value;row.appendChild(cell);});tbody.appendChild(row);});}
 // Ammonia trend graph
-function drawAmmoniaChart(readings){const canvas=document.getElementById("ammoniaChart");if(!canvas||typeof Chart==="undefined"){console.error("Chart.js is not loaded.");return;}const ctx=canvas.getContext("2d"),data=[...readings].sort((a,b)=>a.timestamp-b.timestamp);if(chartInstance)chartInstance.destroy();if(!data.length){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.font="13px Poppins";ctx.fillStyle="#8b817b";ctx.textAlign="center";ctx.fillText("Waiting for ammonia readings...",canvas.width/2,canvas.height/2);return;}const labels=data.map(e=>formatPhilippineDateTime(e.timestamp)),values=data.map(e=>Number(e.nh3));chartInstance=new Chart(ctx,{type:"line",data:{labels,datasets:[{label:"Ammonia (ppm)",data:values,borderColor:"#e7b54d",backgroundColor:"rgba(231,181,77,0.15)",borderWidth:3,pointRadius:3,pointHoverRadius:6,tension:.25,fill:true},{label:"Threshold",data:labels.map(()=>AMMONIA_THRESHOLD),borderColor:"#e16e6e",borderWidth:2,borderDash:[6,5],pointRadius:0,tension:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:"index"},plugins:{legend:{display:true,labels:{font:{family:"Poppins"}}},tooltip:{callbacks:{label:context=>context.dataset.label+": "+Number(context.parsed.y).toFixed(2)+" ppm"}}},scales:{x:{ticks:{maxTicksLimit:8,maxRotation:45,minRotation:0,font:{family:"Poppins",size:10}},title:{display:true,text:"Date and Time"}},y:{beginAtZero:true,title:{display:true,text:"Ammonia Concentration (ppm)"}}}}});}
+function drawAmmoniaChart(readings) {
+    const canvas = document.getElementById("ammoniaChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        console.error("Chart.js is not loaded.");
+        return;
+    }
+
+    const ctx = canvas.getContext("2d");
+
+    const data = [...readings].sort(
+        (a, b) => a.timestamp - b.timestamp
+    );
+
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
+
+    if (!data.length) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "13px Poppins";
+        ctx.fillStyle = "#8b817b";
+        ctx.textAlign = "center";
+        ctx.fillText(
+            "Waiting for ammonia readings...",
+            canvas.width / 2,
+            canvas.height / 2
+        );
+        return;
+    }
+
+    const labels = data.map(e =>
+        formatPhilippineDateTime(e.timestamp)
+    );
+
+    const values = data.map(e => Number(e.nh3));
+
+    chartInstance = new Chart(ctx, {
+        type: "line",
+
+        data: {
+            labels,
+
+            datasets: [
+                {
+                    label: "Ammonia (ppm)",
+                    data: values,
+                    borderColor: "#e7b54d",
+                    backgroundColor: "rgba(231,181,77,0.15)",
+                    borderWidth: 3,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.25,
+                    fill: true
+                },
+                {
+                    label: "HIGH Threshold (3 PPM)",
+                    data: labels.map(() => HIGH_LIMIT),
+                    borderColor: "#ca8a04",
+                    borderWidth: 2,
+                    borderDash: [6, 5],
+                    pointRadius: 0,
+                    tension: 0,
+                    fill: false
+                },
+                {
+                    label: "CRITICAL Threshold (5 PPM)",
+                    data: labels.map(() => CRITICAL_LIMIT),
+                    borderColor: "#e16e6e",
+                    borderWidth: 2,
+                    borderDash: [6, 5],
+                    pointRadius: 0,
+                    tension: 0,
+                    fill: false
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        font: {
+                            family: "Poppins"
+                        }
+                    }
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            context.dataset.label + ": " +
+                            Number(context.parsed.y).toFixed(2) +
+                            " ppm"
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: {
+                        maxTicksLimit: 8,
+                        maxRotation: 45,
+                        minRotation: 0,
+                        font: {
+                            family: "Poppins",
+                            size: 10
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: "Date and Time"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Ammonia Concentration (ppm)"
+                    }
+                }
+            }
+        }
+    });
+}
 // Page initialization
  document.addEventListener("DOMContentLoaded",async()=>{updateDateTime();setInterval(updateDateTime,1000);updateAnalyticsDisplay();await fetchBaselineData();await fetchFirebaseData();setInterval(fetchFirebaseData,REFRESH_INTERVAL);});
 </script>
