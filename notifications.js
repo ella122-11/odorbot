@@ -170,16 +170,21 @@ document.addEventListener("DOMContentLoaded", updateNotificationButton);
 // ODORBOT CRITICAL AMMONIA ALERT
 // ============================================
 
+
+// ============================================
+// ODORBOT CRITICAL AMMONIA ALERT
+// ============================================
+
 let criticalAlertActive = false;
 
 window.checkOdorBotCriticalNotification = function(nh3) {
 
-    const CRITICAL_THRESHOLD = 1.0;
+    const CRITICAL_THRESHOLD = 5.0;
 
     if (!Number.isFinite(nh3)) return;
 
-    // Trigger only when ammonia reaches critical
-    if (nh3 >= CRITICAL_THRESHOLD && !criticalAlertActive) {
+    // Trigger only when ammonia is MORE THAN 5.0 PPM
+    if (nh3 > CRITICAL_THRESHOLD && !criticalAlertActive) {
 
         criticalAlertActive = true;
 
@@ -201,8 +206,8 @@ window.checkOdorBotCriticalNotification = function(nh3) {
         }
     }
 
-    // Reset alert when ammonia goes below critical
-    if (nh3 < CRITICAL_THRESHOLD) {
+    // Reset alert when ammonia returns to 5.0 PPM or below
+    if (nh3 <= CRITICAL_THRESHOLD) {
 
         criticalAlertActive = false;
 
