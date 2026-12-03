@@ -875,7 +875,8 @@ const FIREBASE_URL =
 
 const REFRESH_INTERVAL = 2000;
 
-const AMMONIA_THRESHOLD = 15.0;
+const HIGH_THRESHOLD = 3.0;
+const CRITICAL_THRESHOLD = 5.0;
 
 const HISTORY_KEY = "odorbot_history";
 
@@ -1034,12 +1035,10 @@ function recordReading(nh3, aroma) {
 }
 
 // =====================================================
-// AMMONIA STATUS
+// =====================================================
+// AMMONIA STATUS - NOTIFICATION TEST THRESHOLDS
 // =====================================================
 
-// =====================================================
-// AMMONIA STATUS - 5 LEVEL CLASSIFICATION
-// =====================================================
 
 function updateAmmoniaStatus(nh3) {
 
@@ -1048,98 +1047,47 @@ function updateAmmoniaStatus(nh3) {
     let description;
     let isHigh = false;
 
-    // -----------------------------------------------
-    // VERY LOW: 0 to below 5 ppm
-    // -----------------------------------------------
-    if (nh3 < 5) {
-
-        status = "VERY LOW";
-        title = "Very Low Ammonia";
-        description = "Ammonia concentration is within the very-low range.";
-
-    }
-
-    // -----------------------------------------------
-    // LOW: 5 to below 10 ppm
-    // -----------------------------------------------
-    else if (nh3 < 10) {
-
-        status = "LOW";
-        title = "Low Ammonia";
-        description = "Ammonia concentration is within the low range.";
-
-    }
-
-    // -----------------------------------------------
-    // NORMAL: 10 to below 15 ppm
-    // -----------------------------------------------
-    else if (nh3 < 15) {
-
-        status = "NORMAL";
-        title = "Normal Ammonia";
-        description = "Ammonia concentration is within the normal monitoring range.";
-
-    }
-
-    // -----------------------------------------------
-    // HIGH: 15 to below 20 ppm
-    // -----------------------------------------------
-    else if (nh3 < 20) {
-
-        status = "HIGH";
-        title = "Elevated Ammonia";
-        description = "Ammonia concentration has reached the high monitoring range.";
-
-        isHigh = true;
-
-    }
-
-    // -----------------------------------------------
-    // CRITICAL: 20 ppm and above
-    // -----------------------------------------------
-    else {
-
+    if (nh3 > CRITICAL_THRESHOLD) {
         status = "CRITICAL";
         title = "Critical Ammonia";
         description = "Critical ammonia concentration detected. Odor control is recommended.";
-
         isHigh = true;
-
+    }
+    else if (nh3 >= HIGH_THRESHOLD) {
+        status = "HIGH";
+        title = "High Ammonia";
+        description = "Elevated ammonia concentration detected. OdorBot activation is recommended.";
+        isHigh = true;
+    }
+    else if (nh3 >= 2.0) {
+        status = "NORMAL";
+        title = "Normal Ammonia";
+        description = "Ammonia concentration is within the normal monitoring range.";
+    }
+    else if (nh3 >= 1.0) {
+        status = "LOW";
+        title = "Low Ammonia";
+        description = "Low ammonia concentration detected.";
+    }
+    else {
+        status = "VERY LOW";
+        title = "Very Low Ammonia";
+        description = "Ammonia concentration is within the very-low range.";
     }
 
-    // -----------------------------------------------
-    // HOME PAGE STATUS
-    // -----------------------------------------------
-
-    document.getElementById("homeStatus").textContent =
-        title;
-
-    document.getElementById("homeStatusText").textContent =
-        status;
-
-    document.getElementById("homeStatusDescription").textContent =
-        description;
-
+    // HOME PAGE
+    document.getElementById("homeStatus").textContent = title;
+    document.getElementById("homeStatusText").textContent = status;
+    document.getElementById("homeStatusDescription").textContent = description;
     document.getElementById("homeStatusPill").className =
         isHigh ? "status-pill high" : "status-pill";
 
-
-    // -----------------------------------------------
-    // DASHBOARD STATUS
-    // -----------------------------------------------
-
-    document.getElementById("dashboardStatus").textContent =
-        title;
-
-    document.getElementById("dashboardStatusText").textContent =
-        status;
-
-    document.getElementById("dashboardDescription").textContent =
-        description;
-
+    // DASHBOARD PAGE
+    document.getElementById("dashboardStatus").textContent = title;
+    document.getElementById("dashboardStatusText").textContent = status;
+    document.getElementById("dashboardDescription").textContent = description;
     document.getElementById("dashboardStatusPill").className =
         isHigh ? "status-pill high" : "status-pill";
-
 }
 
 // =====================================================
@@ -1159,6 +1107,10 @@ function updateAmmoniaReading(nh3) {
         nh3.toFixed(1);
 
     updateAmmoniaStatus(nh3);
+    // Check if ammonia has reached the critical level
+if (typeof window.checkOdorBotCriticalNotification === "function") {
+    window.checkOdorBotCriticalNotification(nh3);
+}
 }
 
 // =====================================================
@@ -1480,12 +1432,10 @@ function drawChart(canvasId) {
     const data = historyData.slice(-50);
 
     const values = data.map(entry => Number(entry.nh3));
-
-    const max = Math.max(
-        AMMONIA_THRESHOLD + 1,
-        ...values
-    );
-
+const max = Math.max(
+    CRITICAL_THRESHOLD + 1,
+    ...values
+);
     const min = 0;
 
     const paddingLeft = 45;
@@ -1518,9 +1468,8 @@ function drawChart(canvasId) {
         ctx.fillText(val.toFixed(1), paddingLeft - 8, y + 4);
     }
 
-    const thresholdY = paddingTop + chartHeight -
-        ((AMMONIA_THRESHOLD - min) / (max - min)) * chartHeight;
-
+const thresholdY = paddingTop + chartHeight -
+    ((CRITICAL_THRESHOLD - min) / (max - min)) * chartHeight;
     ctx.save();
 
     ctx.strokeStyle = "#e16e6e";
