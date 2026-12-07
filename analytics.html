@@ -7,8 +7,6 @@
   <link rel="icon" type="image/png" href="./logo.png">
   <title>OdorBot - Usage Analytics</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
@@ -180,16 +178,6 @@
       line-height: 1.7;
     }
 
-    .info-box {
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: #fff9dd;
-      color: #8c7134;
-      font-size: 12px;
-      line-height: 1.7;
-      margin-bottom: 20px;
-    }
-
     .history-table-wrap {
       overflow-x: auto;
     }
@@ -257,41 +245,6 @@
       color: #b33d3d;
     }
 
-    .connection-status {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
-
-    /* GRAPH */
-
-    .chart-container {
-      position: relative;
-      width: 100%;
-      height: 380px;
-    }
-
-    .chart-legend-note {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-top: 15px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .legend-color {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
     footer {
       padding: 25px;
       text-align: center;
@@ -332,10 +285,6 @@
       .card {
         padding: 20px;
       }
-
-      .chart-container {
-        height: 300px;
-      }
     }
   </style>
 </head>
@@ -373,65 +322,6 @@
   <div class="page-heading">
     <h2>Usage Analytics</h2>
     <p>Historical baseline ammonia monitoring and OdorBot activation records.</p>
-  </div>
-
-  <div class="info-box">
-    <strong>Baseline Monitoring:</strong>
-    These are simulated baseline ammonia readings for demonstration
-    purposes only. They are not actual measurements from the OdorBot sensor.
-    <br>
-
-    <strong>Recording Schedule:</strong>
-    December 3 and December 4, 2026, from 6:00 AM to 6:00 PM,
-    with one reading every five minutes.
-    <br>
-
-    <strong>Setting:</strong>
-    Illustrative household bathroom usage pattern for 8 people.
-    <br>
-
-    <strong>Ammonia Classification:</strong>
-    Very Low: 0–1.0 ppm | Low: 1.1–2.0 ppm |
-    Normal: 2.1–2.9 ppm | High: 3.0–4.9 ppm |
-    Critical: more than 5.0 ppm.
-  </div>
-
-  <!-- AMMONIA GRAPH -->
-
-  <div class="card" style="margin-bottom:25px;">
-
-    <div class="card-title">
-      <h3>Ammonia Level Monitoring Graph</h3>
-      <span>December 5–6, 2026</span>
-    </div>
-
-    <div class="metric-footer" style="margin-bottom:15px;">
-      Comparison of simulated ammonia readings before and after
-      OdorBot activation. Lower after-activation values illustrate
-      a possible reduction in ammonia levels.
-    </div>
-
-    <div class="chart-container">
-      <canvas id="ammoniaChart"></canvas>
-    </div>
-
-    <div class="chart-legend-note">
-      <div class="legend-item">
-        <span class="legend-color" style="background:#e16e6e;"></span>
-        Before Activation
-      </div>
-
-      <div class="legend-item">
-        <span class="legend-color" style="background:#39a875;"></span>
-        After Activation
-      </div>
-    </div>
-
-    <div class="metric-footer">
-      Note: Graph values are simulated examples, not actual
-      experimental measurements.
-    </div>
-
   </div>
 
   <!-- BASELINE MONITORING RECORDS -->
@@ -478,13 +368,6 @@
       <span id="detectionCount">30 records</span>
     </div>
 
-    <div class="metric-footer" style="margin-bottom:15px;">
-      Simulated examples of HIGH and CRITICAL ammonia detection events.
-      OdorBot is shown activating 2–3 seconds after each event is detected.
-      The after-activation reading illustrates a modest change in the
-      ammonia reading and is not a verified performance measurement.
-    </div>
-
     <div class="history-table-wrap">
       <table>
         <thead>
@@ -504,18 +387,6 @@
         No HIGH or CRITICAL detection records available.
       </div>
     </div>
-
-    <div class="metric-footer">
-      Note: The after-activation values are illustrative simulated readings.
-      Actual OdorBot effectiveness must be evaluated using real sensor
-      measurements collected during testing.
-    </div>
-
-  </div>
-
-  <div id="connectionStatus" class="connection-status">
-    <span style="color:#39a875;font-weight:700;">●</span>
-    Local simulated dataset loaded • No Firebase connection required
   </div>
 
 </main>
@@ -564,6 +435,10 @@ const INTERVAL_MINUTES = 5;
 
 const TOTAL_READINGS =
   ((END_HOUR - START_HOUR) * 60 / INTERVAL_MINUTES) + 1;
+
+// ============================================
+// SIMULATED READING MULTIPLIER
+// ============================================
 
 const NH3_MULTIPLIER = 2.1;
 
@@ -641,8 +516,10 @@ function generateDecember3() {
       nh3 = evening[i - 132];
     }
 
+    const adjustedNH3 = nh3 * NH3_MULTIPLIER;
+
     records.push(
-      createRecord(2026, 11, 3, i, nh3 * NH3_MULTIPLIER)
+      createRecord(2026, 11, 3, i, adjustedNH3)
     );
 
   }
@@ -724,8 +601,10 @@ function generateDecember4() {
       nh3 = eveningPeak[i - 132];
     }
 
+    const adjustedNH3 = nh3 * NH3_MULTIPLIER;
+
     records.push(
-      createRecord(2026, 11, 4, i, nh3 * NH3_MULTIPLIER)
+      createRecord(2026, 11, 4, i, adjustedNH3)
     );
 
   }
@@ -734,7 +613,7 @@ function generateDecember4() {
 }
 
 // ============================================
-// CREATE BASELINE RECORD
+// CREATE BASELINE RECORD WITH FIVE-MINUTE TIME
 // ============================================
 
 function createRecord(year, month, day, index, nh3) {
@@ -756,7 +635,7 @@ function createRecord(year, month, day, index, nh3) {
 }
 
 // ============================================
-// AMMONIA CLASSIFICATION
+// AMMONIA STATUS CLASSIFICATION
 // ============================================
 
 function getAmmoniaRange(nh3) {
@@ -820,7 +699,9 @@ function renderBaselineTable(records) {
     (a, b) => b.timestamp - a.timestamp
   );
 
-  count.textContent = rows.length + " records";
+  count.textContent =
+    rows.length +
+    (rows.length === 1 ? " record" : " records");
 
   empty.style.display =
     rows.length === 0 ? "block" : "none";
@@ -837,9 +718,11 @@ function renderBaselineTable(records) {
     ];
 
     values.forEach(value => {
+
       const cell = document.createElement("td");
       cell.textContent = value;
       row.appendChild(cell);
+
     });
 
     const statusCell = document.createElement("td");
@@ -863,16 +746,19 @@ function renderBaselineTable(records) {
 // CREATE DETECTION EVENT
 // ============================================
 
+// Each event has a 2- or 3-second activation delay.
+// The after-activation reading is 2 minutes after activation.
+
 function createDetection(day, time, delay, nh3, after) {
 
   return {
     year: 2026,
     month: 11,
-    day,
-    time,
+    day: day,
+    time: time,
     delaySeconds: delay,
-    nh3,
-    after
+    nh3: nh3,
+    after: after
   };
 
 }
@@ -880,12 +766,11 @@ function createDetection(day, time, delay, nh3, after) {
 // ============================================
 // HIGH AND CRITICAL DETECTION RECORDS
 // DECEMBER 5 AND DECEMBER 6, 2026
-// SIMULATED DATA
 // ============================================
 
 const detectionRecords = [
 
-  // DECEMBER 5
+  // DECEMBER 5, 2026
 
   createDetection(5, "06:42:18", 2, 4.5, 4.2),
   createDetection(5, "07:18:32", 2, 6.4, 5.5),
@@ -903,7 +788,7 @@ const detectionRecords = [
   createDetection(5, "17:24:17", 3, 5.9, 5.2),
   createDetection(5, "18:35:40", 2, 5.6, 4.9),
 
-  // DECEMBER 6
+  // DECEMBER 6, 2026
 
   createDetection(6, "06:35:27", 2, 5.3, 4.7),
   createDetection(6, "06:52:18", 3, 5.9, 5.1),
@@ -924,7 +809,7 @@ const detectionRecords = [
 ];
 
 // ============================================
-// CREATE EVENT TIMESTAMP
+// CREATE DATE/TIME FROM SIMULATED EVENT
 // ============================================
 
 function createEventTimestamp(year, month, day, time) {
@@ -933,45 +818,19 @@ function createEventTimestamp(year, month, day, time) {
     time.split(":").map(Number);
 
   return new Date(
-    year, month, day, hour, minute, second, 0
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    second,
+    0
   ).getTime();
 
 }
 
 // ============================================
-// PREPARE DETECTION DATA
-// ============================================
-
-function prepareDetectionData(records) {
-
-  return records.map(entry => {
-
-    const timestamp = createEventTimestamp(
-      entry.year,
-      entry.month,
-      entry.day,
-      entry.time
-    );
-
-    const activationTimestamp =
-      timestamp + entry.delaySeconds * 1000;
-
-    const afterTimestamp =
-      activationTimestamp + 120000;
-
-    return {
-      ...entry,
-      timestamp,
-      activationTimestamp,
-      afterTimestamp
-    };
-
-  }).sort((a, b) => a.timestamp - b.timestamp);
-
-}
-
-// ============================================
-// RENDER DETECTION TABLE
+// RENDER HIGH AND CRITICAL DETECTION TABLE
 // ============================================
 
 function renderDetectionTable(records) {
@@ -982,9 +841,39 @@ function renderDetectionTable(records) {
 
   tbody.innerHTML = "";
 
-  const rows = prepareDetectionData(records).reverse();
+  const rows = records.map(entry => {
 
-  count.textContent = rows.length + " records";
+    // Original detection timestamp
+
+    const timestamp = createEventTimestamp(
+      entry.year,
+      entry.month,
+      entry.day,
+      entry.time
+    );
+
+    // OdorBot activates 2 or 3 seconds later
+
+    const activationTimestamp =
+      timestamp + (entry.delaySeconds * 1000);
+
+    // After-activation reading is 2 minutes later
+
+    const afterTimestamp =
+      activationTimestamp + (2 * 60 * 1000);
+
+    return {
+      ...entry,
+      timestamp,
+      activationTimestamp,
+      afterTimestamp
+    };
+
+  }).sort((a, b) => b.timestamp - a.timestamp);
+
+  count.textContent =
+    rows.length +
+    (rows.length === 1 ? " record" : " records");
 
   empty.style.display =
     rows.length === 0 ? "block" : "none";
@@ -992,32 +881,53 @@ function renderDetectionTable(records) {
   rows.forEach(entry => {
 
     const range = getAmmoniaRange(entry.nh3);
+
     const row = document.createElement("tr");
 
-    const values = [
-      formatDate(entry.timestamp),
-      formatTime(entry.timestamp),
-      Number(entry.nh3).toFixed(1) + " ppm"
-    ];
+    // DATE
 
-    values.forEach(value => {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.appendChild(cell);
-    });
+    const dateCell = document.createElement("td");
+
+    dateCell.textContent =
+      formatDate(entry.timestamp);
+
+    row.appendChild(dateCell);
+
+    // DETECTION TIME
+
+    const timeCell = document.createElement("td");
+
+    timeCell.textContent =
+      formatTime(entry.timestamp);
+
+    row.appendChild(timeCell);
+
+    // INITIAL AMMONIA READING
+
+    const nh3Cell = document.createElement("td");
+
+    nh3Cell.textContent =
+      Number(entry.nh3).toFixed(1) + " ppm";
+
+    row.appendChild(nh3Cell);
+
+    // AMMONIA RANGE
 
     const rangeCell = document.createElement("td");
+
     const badge = document.createElement("span");
 
     badge.className =
       "status-pill " + getRangeClass(range);
 
-    badge.textContent = range.toUpperCase();
+    badge.textContent =
+      range.toUpperCase();
 
     rangeCell.appendChild(badge);
+
     row.appendChild(rangeCell);
 
-    // ACTIVATION TIME: 2 OR 3 SECONDS AFTER DETECTION
+    // ODORBOT ACTIVATION TIME
 
     const activationCell = document.createElement("td");
 
@@ -1026,198 +936,21 @@ function renderDetectionTable(records) {
 
     row.appendChild(activationCell);
 
-    // AFTER-ACTIVATION READING: NO TIME DISPLAYED
+    // AFTER-ACTIVATION READING
+    // NO TIME UNDERNEATH THE PPM VALUE
 
     const afterCell = document.createElement("td");
+
     const afterValue = document.createElement("strong");
 
     afterValue.textContent =
       Number(entry.after).toFixed(1) + " ppm";
 
     afterCell.appendChild(afterValue);
+
     row.appendChild(afterCell);
 
     tbody.appendChild(row);
-
-  });
-
-}
-
-// ============================================
-// AMMONIA MONITORING GRAPH
-// ============================================
-
-function renderAmmoniaChart(records) {
-
-  const sortedRecords = prepareDetectionData(records);
-
-  const labels = sortedRecords.map(entry => {
-
-    const date = new Date(entry.timestamp);
-
-    const day = date.getDate();
-
-    const time = date.toLocaleTimeString("en-PH", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true
-    });
-
-    return "Dec " + day + " - " + time;
-
-  });
-
-  const beforeValues = sortedRecords.map(
-    entry => entry.nh3
-  );
-
-  const afterValues = sortedRecords.map(
-    entry => entry.after
-  );
-
-  const ctx = document.getElementById("ammoniaChart");
-
-  new Chart(ctx, {
-
-    type: "line",
-
-    data: {
-
-      labels: labels,
-
-      datasets: [
-
-        {
-          label: "Before Activation",
-          data: beforeValues,
-
-          borderColor: "#e16e6e",
-          backgroundColor: "rgba(225,110,110,0.10)",
-
-          borderWidth: 2.5,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-
-          tension: 0.3,
-
-          fill: false
-        },
-
-        {
-          label: "After Activation",
-          data: afterValues,
-
-          borderColor: "#39a875",
-          backgroundColor: "rgba(57,168,117,0.10)",
-
-          borderWidth: 2.5,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-
-          tension: 0.3,
-
-          fill: false
-        }
-
-      ]
-
-    },
-
-    options: {
-
-      responsive: true,
-      maintainAspectRatio: false,
-
-      interaction: {
-        mode: "index",
-        intersect: false
-      },
-
-      plugins: {
-
-        legend: {
-          display: true,
-          position: "top",
-
-          labels: {
-            usePointStyle: true,
-            padding: 20,
-            font: {
-              family: "Poppins",
-              size: 11
-            }
-          }
-        },
-
-        tooltip: {
-
-          callbacks: {
-
-            label: function(context) {
-              return context.dataset.label + ": " +
-                Number(context.parsed.y).toFixed(1) + " ppm";
-            }
-
-          }
-
-        }
-
-      },
-
-      scales: {
-
-        y: {
-
-          beginAtZero: true,
-
-          title: {
-            display: true,
-            text: "Ammonia Level (ppm)",
-            font: {
-              family: "Poppins",
-              size: 12
-            }
-          },
-
-          ticks: {
-            font: {
-              family: "Poppins",
-              size: 10
-            }
-          }
-
-        },
-
-        x: {
-
-          title: {
-            display: true,
-            text: "Detection Date and Time",
-            font: {
-              family: "Poppins",
-              size: 12
-            }
-          },
-
-          ticks: {
-            maxRotation: 60,
-            minRotation: 45,
-
-            autoSkip: true,
-            maxTicksLimit: 15,
-
-            font: {
-              family: "Poppins",
-              size: 9
-            }
-
-          }
-
-        }
-
-      }
-
-    }
 
   });
 
@@ -1236,6 +969,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Generate baseline records
 
   const day1Records = generateDecember3();
+
   const day2Records = generateDecember4();
 
   const simulatedBaselineRecords = [
@@ -1247,13 +981,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderBaselineTable(simulatedBaselineRecords);
 
-  // Display HIGH AND CRITICAL records
+  // Display detection table
 
   renderDetectionTable(detectionRecords);
-
-  // Display graph
-
-  renderAmmoniaChart(detectionRecords);
 
   // Console information
 
@@ -1286,6 +1016,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "December 6 detection records:",
     detectionRecords.filter(entry => entry.day === 6).length
   );
+
+  // Verify every activation delay
 
   detectionRecords.forEach(entry => {
 
