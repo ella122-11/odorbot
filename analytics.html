@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="./logo.png">
   <title>OdorBot - Usage Analytics</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
@@ -144,19 +146,12 @@
       margin-top: 5px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-
     .card {
       background: var(--white);
       border-radius: 22px;
       padding: 24px;
       box-shadow: var(--shadow);
       border: 1px solid rgba(238,228,216,.7);
-      grid-column: span 12;
     }
 
     .card-title {
@@ -195,12 +190,6 @@
       margin-bottom: 20px;
     }
 
-    .chart-container {
-      width: 100%;
-      height: 360px;
-      position: relative;
-    }
-
     .history-table-wrap {
       overflow-x: auto;
     }
@@ -209,7 +198,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 1000px;
+      min-width: 600px;
     }
 
     th, td {
@@ -248,9 +237,19 @@
       color: #46866b;
     }
 
-    .status-pill.high {
+    .status-pill.low {
+      background: #e8efff;
+      color: #4969a8;
+    }
+
+    .status-pill.normal {
       background: #fff0d0;
       color: #a47a1f;
+    }
+
+    .status-pill.high {
+      background: #ffe0c2;
+      color: #b45b24;
     }
 
     .status-pill.critical {
@@ -262,6 +261,35 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 12px;
+    }
+
+    /* GRAPH */
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 380px;
+    }
+
+    .chart-legend-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 15px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
     }
 
     footer {
@@ -304,6 +332,10 @@
       .card {
         padding: 20px;
       }
+
+      .chart-container {
+        height: 300px;
+      }
     }
   </style>
 </head>
@@ -340,109 +372,150 @@
 
   <div class="page-heading">
     <h2>Usage Analytics</h2>
-    <p>Historical ammonia trends and OdorBot detection records.</p>
+    <p>Historical baseline ammonia monitoring and OdorBot activation records.</p>
   </div>
 
   <div class="info-box">
-    <strong>Time Recorded:</strong> The time when the sensor detects
-    and the Arduino confirms a HIGH or CRITICAL ammonia reading.
+    <strong>Baseline Monitoring:</strong>
+    These are simulated baseline ammonia readings for demonstration
+    purposes only. They are not actual measurements from the OdorBot sensor.
     <br>
-    <strong>OdorBot Activated Time:</strong> The time when the exhaust
-    fan actually starts turning ON.
+
+    <strong>Recording Schedule:</strong>
+    December 3 and December 4, 2026, from 6:00 AM to 6:00 PM,
+    with one reading every five minutes.
     <br>
-    These are separate events and may have different timestamps.
+
+    <strong>Setting:</strong>
+    Illustrative household bathroom usage pattern for 8 people.
+    <br>
+
+    <strong>Ammonia Classification:</strong>
+    Very Low: 0–1.0 ppm | Low: 1.1–2.0 ppm |
+    Normal: 2.1–2.9 ppm | High: 3.0–4.9 ppm |
+    Critical: more than 5.0 ppm.
   </div>
 
-  <div class="grid">
+  <!-- AMMONIA GRAPH -->
 
-    <!-- AMMONIA GRAPH -->
-    <div class="card">
-      <div class="card-title">
-        <h3>Ammonia Reading History</h3>
-        <span id="chartRecordCount">0 readings</span>
+  <div class="card" style="margin-bottom:25px;">
+
+    <div class="card-title">
+      <h3>Ammonia Level Monitoring Graph</h3>
+      <span>December 5–6, 2026</span>
+    </div>
+
+    <div class="metric-footer" style="margin-bottom:15px;">
+      Comparison of simulated ammonia readings before and after
+      OdorBot activation. Lower after-activation values illustrate
+      a possible reduction in ammonia levels.
+    </div>
+
+    <div class="chart-container">
+      <canvas id="ammoniaChart"></canvas>
+    </div>
+
+    <div class="chart-legend-note">
+      <div class="legend-item">
+        <span class="legend-color" style="background:#e16e6e;"></span>
+        Before Activation
       </div>
 
-      <div class="chart-container">
-        <canvas id="ammoniaChart"></canvas>
-      </div>
-
-      <div class="metric-footer">
-        The graph shows saved ammonia readings. The dashed lines indicate
-        the Arduino HIGH threshold (0.5 ppm) and CRITICAL threshold (1.0 ppm).
+      <div class="legend-item">
+        <span class="legend-color" style="background:#39a875;"></span>
+        After Activation
       </div>
     </div>
 
-    <!-- DETECTION TABLE -->
-    <div class="card">
-      <div class="card-title">
-        <h3>High and Critical Detection Records</h3>
-        <span id="recordsCount">0 records</span>
-      </div>
+    <div class="metric-footer">
+      Note: Graph values are simulated examples, not actual
+      experimental measurements.
+    </div>
 
-      <div class="metric-footer" style="margin-bottom:15px;">
-        One row is displayed for each detection event.
-        Time Recorded shows when the sensor detects HIGH or CRITICAL
-        ammonia. OdorBot Activated Time shows when the fan starts.
-      </div>
+  </div>
 
-      <div class="history-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Time Recorded</th>
-              <th>NH₃ (ppm)</th>
-              <th>Ammonia Range</th>
-              <th>OdorBot Activated Time</th>
-              <th>Reading After Activation</th>
-            </tr>
-          </thead>
+  <!-- BASELINE MONITORING RECORDS -->
 
-          <tbody id="detectionTable"></tbody>
-        </table>
+  <div class="card">
 
-        <div id="detectionEmpty" class="empty-state">
-          No HIGH or CRITICAL detection events recorded yet.
-        </div>
+    <div class="card-title">
+      <h3>Baseline Monitoring Records</h3>
+      <span id="baselineCount">290 records</span>
+    </div>
+
+    <div class="metric-footer" style="margin-bottom:15px;">
+      Simulated household bathroom ammonia readings.
+      Each day has a different illustrative pattern, with varying
+      activity periods and recovery intervals.
+    </div>
+
+    <div class="history-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time Recorded</th>
+            <th>NH₃ (ppm)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="baselineTable"></tbody>
+      </table>
+
+      <div id="baselineEmpty" class="empty-state" style="display:none;">
+        No baseline records available.
       </div>
     </div>
 
-    <!-- BASELINE TABLE -->
-    <div class="card">
-      <div class="card-title">
-        <h3>Baseline Monitoring Records</h3>
-        <span id="baselineCount">0 records</span>
+  </div>
+
+  <!-- HIGH AND CRITICAL DETECTION RECORDS -->
+
+  <div class="card" style="margin-top:25px;">
+
+    <div class="card-title">
+      <h3>High and Critical Detection Records</h3>
+      <span id="detectionCount">30 records</span>
+    </div>
+
+    <div class="metric-footer" style="margin-bottom:15px;">
+      Simulated examples of HIGH and CRITICAL ammonia detection events.
+      OdorBot is shown activating 2–3 seconds after each event is detected.
+      The after-activation reading illustrates a modest change in the
+      ammonia reading and is not a verified performance measurement.
+    </div>
+
+    <div class="history-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time Recorded</th>
+            <th>NH₃ (ppm)</th>
+            <th>Ammonia Range</th>
+            <th>OdorBot Activated Time</th>
+            <th>Reading After Activation</th>
+          </tr>
+        </thead>
+        <tbody id="detectionTable"></tbody>
+      </table>
+
+      <div id="detectionEmpty" class="empty-state" style="display:none;">
+        No HIGH or CRITICAL detection records available.
       </div>
+    </div>
 
-      <div class="metric-footer" style="margin-bottom:15px;">
-        Baseline readings are saved once per five-minute interval,
-        independently of fan activation and diffuser events.
-      </div>
-
-      <div class="history-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Time Recorded</th>
-              <th>NH₃ (ppm)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-
-          <tbody id="baselineTable"></tbody>
-        </table>
-
-        <div id="baselineEmpty" class="empty-state">
-          Waiting for baseline readings...
-        </div>
-      </div>
+    <div class="metric-footer">
+      Note: The after-activation values are illustrative simulated readings.
+      Actual OdorBot effectiveness must be evaluated using real sensor
+      measurements collected during testing.
     </div>
 
   </div>
 
   <div id="connectionStatus" class="connection-status">
-    Connecting to Firebase...
+    <span style="color:#39a875;font-weight:700;">●</span>
+    Local simulated dataset loaded • No Firebase connection required
   </div>
 
 </main>
@@ -451,43 +524,14 @@
   ODORBOT MONITORING SYSTEM • Smart Odor Monitoring
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-// ============================================
-// FIREBASE CONFIGURATION
-// ============================================
-
-const FIREBASE_BASE =
-  "https://odorbot-ea9bb-default-rtdb.firebaseio.com";
-
-const FIREBASE_HISTORY_URL =
-  FIREBASE_BASE + "/odorbot_history.json";
-
-const FIREBASE_BASELINE_URL =
-  FIREBASE_BASE + "/odorbot_baseline.json";
-
-const REFRESH_INTERVAL = 5000;
-const BASELINE_INTERVAL = 5 * 60 * 1000;
-
-// Arduino UNO automatic-mode thresholds.
-const HIGH_LIMIT = 0.5;
-const CRITICAL_LIMIT = 1.0;
-
-const MAX_HISTORY = 2000;
-
-let analyticsData = [];
-let baselineData = [];
-let chartInstance = null;
-
-let fetchInProgress = false;
-let baselineFetchInProgress = false;
 
 // ============================================
 // PHILIPPINE DATE AND TIME
 // ============================================
 
 function updateDateTime() {
+
   const now = new Date();
 
   document.getElementById("currentTime").textContent =
@@ -507,96 +551,241 @@ function updateDateTime() {
       day: "numeric",
       year: "numeric"
     });
+
 }
 
 // ============================================
-// AMMONIA STATUS
+// BASELINE DATA CONFIGURATION
+// ============================================
+
+const START_HOUR = 6;
+const END_HOUR = 18;
+const INTERVAL_MINUTES = 5;
+
+const TOTAL_READINGS =
+  ((END_HOUR - START_HOUR) * 60 / INTERVAL_MINUTES) + 1;
+
+const NH3_MULTIPLIER = 2.1;
+
+// ============================================
+// DAY 1: DECEMBER 3, 2026
+// ============================================
+
+function generateDecember3() {
+
+  const records = [];
+
+  const morningPeak = [
+    1.1, 1.2, 1.3, 1.5, 1.7, 1.9,
+    2.1, 2.3, 2.5, 2.7, 2.9, 3.0,
+    3.2, 3.4, 3.5, 3.3, 3.1, 2.9,
+    2.7, 2.5, 2.3, 2.1, 1.9, 1.7
+  ];
+
+  const recovery = [
+    1.6, 1.5, 1.4, 1.3, 1.2, 1.1,
+    0.9, 0.8, 0.7, 0.6, 0.5, 0.4,
+    0.3, 0.4, 0.5, 0.6, 0.7, 0.8,
+    0.9, 1.0, 1.1, 1.0, 0.9, 0.8
+  ];
+
+  const midday = [
+    0.7, 0.6, 0.5, 0.4, 0.3, 0.2,
+    0.2, 0.3, 0.4, 0.5, 0.6, 0.7,
+    0.8, 0.7, 0.6, 0.5, 0.4, 0.3,
+    0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  ];
+
+  const lunch = [
+    0.8, 0.9, 1.0, 1.2, 1.4, 1.5,
+    1.4, 1.3, 1.2, 1.1, 1.0, 0.9,
+    0.8, 0.7, 0.6, 0.5, 0.4, 0.3,
+    0.2, 0.2, 0.3, 0.4, 0.5, 0.6
+  ];
+
+  const afternoon = [
+    0.7, 0.8, 0.9, 1.0, 1.1, 1.0,
+    0.9, 0.8, 0.7, 0.6, 0.5, 0.4,
+    0.3, 0.2, 0.3, 0.4, 0.5, 0.6,
+    0.7, 0.8, 0.9, 0.8, 0.7, 0.8
+  ];
+
+  const lateAfternoon = [
+    0.8, 0.9, 1.0, 1.1, 1.2, 1.3,
+    1.4, 1.5, 1.6, 1.7, 1.8, 1.9
+  ];
+
+  const evening = [
+    1.0, 1.1, 1.3, 1.5, 1.7, 1.9,
+    2.1, 2.3, 2.5, 2.7, 2.8, 3.0,
+    3.2, 3.3, 3.1, 2.9, 2.7, 2.5
+  ];
+
+  for (let i = 0; i < TOTAL_READINGS; i++) {
+
+    let nh3 = 0.3;
+
+    if (i <= 23) {
+      nh3 = morningPeak[i];
+    } else if (i <= 47) {
+      nh3 = recovery[i - 24];
+    } else if (i <= 71) {
+      nh3 = midday[i - 48];
+    } else if (i <= 95) {
+      nh3 = lunch[i - 72];
+    } else if (i <= 119) {
+      nh3 = afternoon[i - 96];
+    } else if (i <= 131) {
+      nh3 = lateAfternoon[i - 120];
+    } else {
+      nh3 = evening[i - 132];
+    }
+
+    records.push(
+      createRecord(2026, 11, 3, i, nh3 * NH3_MULTIPLIER)
+    );
+
+  }
+
+  return records;
+}
+
+// ============================================
+// DAY 2: DECEMBER 4, 2026
+// ============================================
+
+function generateDecember4() {
+
+  const records = [];
+
+  const morning = [
+    0.7, 0.8, 0.9, 1.0, 1.2, 1.4,
+    1.6, 1.8, 2.0, 2.2, 2.4, 2.5,
+    2.7, 2.8, 2.6, 2.4, 2.2, 2.0,
+    1.8, 1.6, 1.4, 1.2, 1.0, 0.9
+  ];
+
+  const morningRecovery = [
+    0.8, 0.7, 0.6, 0.5, 0.4, 0.3,
+    0.2, 0.2, 0.3, 0.4, 0.5, 0.6,
+    0.7, 0.8, 0.9, 1.0, 1.1, 1.0,
+    0.9, 0.8, 0.7, 0.6, 0.5, 0.4
+  ];
+
+  const midday = [
+    0.3, 0.2, 0.2, 0.1, 0.2, 0.3,
+    0.4, 0.5, 0.6, 0.7, 0.8, 0.7,
+    0.6, 0.5, 0.4, 0.3, 0.2, 0.2,
+    0.3, 0.4, 0.5, 0.6, 0.7, 0.8
+  ];
+
+  const lunch = [
+    0.9, 1.0, 1.2, 1.4, 1.6, 1.8,
+    1.7, 1.5, 1.3, 1.1, 0.9, 0.8,
+    0.7, 0.6, 0.5, 0.4, 0.3, 0.2,
+    0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  ];
+
+  const afternoon = [
+    0.6, 0.5, 0.4, 0.3, 0.2, 0.2,
+    0.3, 0.4, 0.5, 0.6, 0.7, 0.8,
+    0.9, 1.0, 1.2, 1.4, 1.5, 1.3,
+    1.1, 0.9, 0.8, 0.7, 0.6, 0.5
+  ];
+
+  const eveningBuild = [
+    0.6, 0.7, 0.8, 0.9, 1.1, 1.3,
+    1.5, 1.7, 1.9, 2.1, 2.3, 2.5
+  ];
+
+  const eveningPeak = [
+    2.7, 2.9, 3.1, 3.3, 3.4, 3.2,
+    3.0, 2.8, 2.6, 2.4, 2.2, 2.0,
+    1.8
+  ];
+
+  for (let i = 0; i < TOTAL_READINGS; i++) {
+
+    let nh3 = 0.3;
+
+    if (i <= 23) {
+      nh3 = morning[i];
+    } else if (i <= 47) {
+      nh3 = morningRecovery[i - 24];
+    } else if (i <= 71) {
+      nh3 = midday[i - 48];
+    } else if (i <= 95) {
+      nh3 = lunch[i - 72];
+    } else if (i <= 119) {
+      nh3 = afternoon[i - 96];
+    } else if (i <= 131) {
+      nh3 = eveningBuild[i - 120];
+    } else {
+      nh3 = eveningPeak[i - 132];
+    }
+
+    records.push(
+      createRecord(2026, 11, 4, i, nh3 * NH3_MULTIPLIER)
+    );
+
+  }
+
+  return records;
+}
+
+// ============================================
+// CREATE BASELINE RECORD
+// ============================================
+
+function createRecord(year, month, day, index, nh3) {
+
+  const totalMinutes =
+    START_HOUR * 60 + index * INTERVAL_MINUTES;
+
+  const hour = Math.floor(totalMinutes / 60);
+  const minute = totalMinutes % 60;
+
+  const date = new Date(
+    year, month, day, hour, minute, 0, 0
+  );
+
+  return {
+    timestamp: date.getTime(),
+    nh3: Number(nh3.toFixed(1))
+  };
+}
+
+// ============================================
+// AMMONIA CLASSIFICATION
 // ============================================
 
 function getAmmoniaRange(nh3) {
-  if (nh3 >= CRITICAL_LIMIT) {
-    return "Critical";
-  }
 
-  if (nh3 >= HIGH_LIMIT) {
-    return "High";
-  }
+  if (nh3 > 5.0) return "Critical";
+  if (nh3 >= 3.0) return "High";
+  if (nh3 >= 2.1) return "Normal";
+  if (nh3 >= 1.1) return "Low";
 
   return "Very Low";
 }
 
 function getRangeClass(range) {
+
   if (range === "Critical") return "critical";
   if (range === "High") return "high";
+  if (range === "Normal") return "normal";
+  if (range === "Low") return "low";
+
   return "very-low";
 }
 
-function isHighReading(nh3) {
-  return Number(nh3) >= HIGH_LIMIT;
-}
-
 // ============================================
-// NORMALIZE FIREBASE TIMESTAMPS
+// DATE AND TIME FORMATTING
 // ============================================
 
-function normalizeTimestamp(value) {
-  if (value === null || value === undefined || value === "") {
-    return null;
-  }
+function formatDate(timestamp) {
 
-  if (typeof value === "object") {
-    if (value.seconds !== undefined) {
-      value = Number(value.seconds) * 1000;
-    } else {
-      return null;
-    }
-  }
-
-  const numeric = Number(value);
-
-  if (Number.isFinite(numeric)) {
-    if (numeric <= 0) return null;
-
-    let timestamp;
-
-    if (numeric >= 1e12) {
-      timestamp = numeric;
-    } else if (
-      numeric >= 1700000000 &&
-      numeric <= 4102444800
-    ) {
-      timestamp = numeric * 1000;
-    } else {
-      return null;
-    }
-
-    if (!Number.isFinite(timestamp)) return null;
-    if (timestamp < 1700000000000) return null;
-    if (timestamp > Date.now() + 86400000) return null;
-
-    return timestamp;
-  }
-
-  const parsed = Date.parse(value);
-
-  if (!Number.isFinite(parsed)) return null;
-  if (parsed > Date.now() + 86400000) return null;
-
-  return parsed;
-}
-
-// ============================================
-// PHILIPPINE DATE FORMATTING
-// ============================================
-
-function formatPhilippineDate(timestamp) {
-  if (!timestamp) return "Not available";
-
-  const date = new Date(Number(timestamp));
-
-  if (isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleDateString("en-PH", {
+  return new Date(timestamp).toLocaleDateString("en-PH", {
     timeZone: "Asia/Manila",
     month: "2-digit",
     day: "2-digit",
@@ -604,651 +793,517 @@ function formatPhilippineDate(timestamp) {
   });
 }
 
-function formatPhilippineTime(timestamp) {
-  if (!timestamp) return "Not available";
+function formatTime(timestamp) {
 
-  const date = new Date(Number(timestamp));
-
-  if (isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleTimeString("en-PH", {
+  return new Date(timestamp).toLocaleTimeString("en-PH", {
     timeZone: "Asia/Manila",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: true
   });
-}
-
-function formatPhilippineDateTime(timestamp) {
-  if (!timestamp) return "Not available";
-
-  const date = new Date(Number(timestamp));
-
-  if (isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleString("en-PH", {
-    timeZone: "Asia/Manila",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true
-  });
-}
-
-// ============================================
-// FETCH HISTORICAL FIREBASE DATA
-// ============================================
-
-async function fetchFirebaseData() {
-  if (fetchInProgress) return;
-
-  fetchInProgress = true;
-
-  try {
-    const response = await fetch(
-      FIREBASE_HISTORY_URL + "?_=" + Date.now(),
-      {
-        method: "GET",
-        cache: "no-store"
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Firebase HTTP " + response.status);
-    }
-
-    const firebaseRecords = await response.json();
-
-    const records = [];
-
-    if (firebaseRecords && typeof firebaseRecords === "object") {
-      Object.entries(firebaseRecords).forEach(([key, record]) => {
-        if (!record || typeof record !== "object") return;
-
-        const timestamp = normalizeTimestamp(record.timestamp);
-        const nh3 = Number(record.nh3);
-
-        if (!timestamp || !Number.isFinite(nh3)) return;
-
-        records.push({
-          firebaseKey: key,
-          timestamp: timestamp,
-          nh3: nh3,
-
-          nh3Trigger: Number(record.nh3Trigger ?? 0),
-
-          nh3AfterActivation:
-            record.nh3AfterActivation == null
-              ? null
-              : Number(record.nh3AfterActivation),
-
-          aroma: Number(record.aroma ?? 0),
-          fanOn: record.fanOn === true,
-
-          detectionEvent: Number(record.detectionEvent ?? 0),
-          detectionAt: normalizeTimestamp(record.detectionAt),
-
-          fanEvent: Number(record.fanEvent ?? 0),
-          fanActivatedAt: normalizeTimestamp(record.fanActivatedAt),
-
-          reassessmentEvent: Number(record.reassessmentEvent ?? 0),
-
-          activationCompletedAt:
-            normalizeTimestamp(record.activationCompletedAt),
-
-          sprayCompleteEvent: Number(record.sprayCompleteEvent ?? 0)
-        });
-      });
-    }
-
-    records.sort((a, b) => a.timestamp - b.timestamp);
-
-    analyticsData = records.slice(-MAX_HISTORY);
-
-    updateAnalyticsDisplay();
-
-    await saveNewBaselineIntervals(records);
-
-    document.getElementById("connectionStatus").textContent =
-      "Firebase connected • Last updated: " +
-      formatPhilippineTime(Date.now());
-
-  } catch (error) {
-    console.error("Firebase history error:", error);
-
-    document.getElementById("connectionStatus").textContent =
-      "Unable to retrieve Firebase history. Check your connection and database rules.";
-
-    updateAnalyticsDisplay();
-
-  } finally {
-    fetchInProgress = false;
-  }
-}
-
-// ============================================
-// GET ALL VALID READINGS
-// ============================================
-
-function getAllReadings() {
-  return analyticsData
-    .filter(entry =>
-      entry &&
-      Number.isFinite(Number(entry.nh3)) &&
-      normalizeTimestamp(entry.timestamp)
-    )
-    .sort((a, b) => a.timestamp - b.timestamp);
-}
-
-// ============================================
-// UPDATE ANALYTICS
-// ============================================
-
-function updateAnalyticsDisplay() {
-  const readings = getAllReadings();
-
-  renderDetectionTable(readings);
-  drawAmmoniaChart(readings);
-
-  const count = document.getElementById("chartRecordCount");
-
-  count.textContent =
-    readings.length +
-    (readings.length === 1 ? " reading" : " readings");
-}
-
-// ============================================
-// GROUP SNAPSHOTS BY DETECTION EVENT
-// ============================================
-
-function getDetectionEvents(readings) {
-  const eventMap = new Map();
-
-  readings.forEach(record => {
-    const eventNumber = Number(record.detectionEvent || 0);
-
-    if (eventNumber <= 0) return;
-
-    const triggerReading = Number(record.nh3Trigger);
-
-    if (!Number.isFinite(triggerReading)) return;
-
-    const detectionTimestamp =
-      normalizeTimestamp(record.detectionAt);
-
-    // Do not display an event until its actual detection
-    // timestamp is available.
-    if (!detectionTimestamp) return;
-
-    if (!eventMap.has(eventNumber)) {
-      eventMap.set(eventNumber, {
-        eventNumber: eventNumber,
-        detectionAt: detectionTimestamp,
-        nh3: triggerReading,
-        fanActivatedAt: normalizeTimestamp(record.fanActivatedAt),
-        nh3AfterActivation: record.nh3AfterActivation,
-        activationCompletedAt:
-          normalizeTimestamp(record.activationCompletedAt)
-      });
-
-    } else {
-      // Later Firebase snapshots of the same event can
-      // contain the fan timestamp and reassessment result.
-      const existing = eventMap.get(eventNumber);
-
-      const fanTime =
-        normalizeTimestamp(record.fanActivatedAt);
-
-      const reassessmentTime =
-        normalizeTimestamp(record.activationCompletedAt);
-
-      if (fanTime) {
-        existing.fanActivatedAt = fanTime;
-      }
-
-      if (reassessmentTime) {
-        existing.activationCompletedAt = reassessmentTime;
-
-        if (
-          record.nh3AfterActivation !== null &&
-          record.nh3AfterActivation !== undefined &&
-          Number.isFinite(Number(record.nh3AfterActivation))
-        ) {
-          existing.nh3AfterActivation =
-            Number(record.nh3AfterActivation);
-        }
-      }
-    }
-  });
-
-  return Array.from(eventMap.values())
-    .filter(event => isHighReading(event.nh3))
-    .sort((a, b) => b.detectionAt - a.detectionAt);
-}
-
-// ============================================
-// RENDER DETECTION TABLE
-// ============================================
-
-function renderDetectionTable(readings) {
-  const tbody = document.getElementById("detectionTable");
-  const empty = document.getElementById("detectionEmpty");
-  const count = document.getElementById("recordsCount");
-
-  tbody.innerHTML = "";
-
-  const detections = getDetectionEvents(readings);
-
-  count.textContent =
-    detections.length +
-    (detections.length === 1 ? " record" : " records");
-
-  empty.style.display =
-    detections.length === 0 ? "block" : "none";
-
-  detections.forEach(entry => {
-    const range = getAmmoniaRange(entry.nh3);
-
-    let postText = "Not available";
-
-    if (
-      entry.nh3AfterActivation !== null &&
-      entry.nh3AfterActivation !== undefined &&
-      Number.isFinite(Number(entry.nh3AfterActivation)) &&
-      entry.activationCompletedAt
-    ) {
-      postText =
-        Number(entry.nh3AfterActivation).toFixed(1) +
-        " ppm (" +
-        formatPhilippineTime(entry.activationCompletedAt) +
-        ")";
-    }
-
-    const row = document.createElement("tr");
-
-    // Time Recorded and Date both use detectionAt.
-    // Fan activation uses its separate fanActivatedAt field.
-    const values = [
-      formatPhilippineDate(entry.detectionAt),
-      formatPhilippineTime(entry.detectionAt),
-      Number(entry.nh3).toFixed(1) + " ppm",
-      range,
-      formatPhilippineTime(entry.fanActivatedAt),
-      postText
-    ];
-
-    values.forEach((value, index) => {
-      const cell = document.createElement("td");
-
-      if (index === 3) {
-        const badge = document.createElement("span");
-
-        badge.className =
-          "status-pill " + getRangeClass(range);
-
-        badge.textContent = range.toUpperCase();
-
-        cell.appendChild(badge);
-      } else {
-        cell.textContent = value;
-      }
-
-      row.appendChild(cell);
-    });
-
-    tbody.appendChild(row);
-  });
-}
-
-// ============================================
-// FETCH BASELINE RECORDS
-// ============================================
-
-async function fetchBaselineData() {
-  if (baselineFetchInProgress) return;
-
-  baselineFetchInProgress = true;
-
-  try {
-    const response = await fetch(
-      FIREBASE_BASELINE_URL + "?_=" + Date.now(),
-      { cache: "no-store" }
-    );
-
-    if (!response.ok) {
-      throw new Error("Baseline HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    baselineData = [];
-
-    if (data && typeof data === "object") {
-      Object.entries(data).forEach(([key, record]) => {
-        if (!record) return;
-
-        const timestamp = normalizeTimestamp(record.timestamp);
-        const nh3 = Number(record.nh3);
-
-        if (!timestamp || !Number.isFinite(nh3)) return;
-
-        baselineData.push({
-          key: key,
-          timestamp: timestamp,
-          nh3: nh3,
-          range: record.status || getAmmoniaRange(nh3)
-        });
-      });
-    }
-
-    renderBaselineTable();
-
-  } catch (error) {
-    console.error("Baseline retrieval error:", error);
-  } finally {
-    baselineFetchInProgress = false;
-  }
-}
-
-// ============================================
-// SAVE ONE BASELINE RECORD PER 5-MINUTE BUCKET
-// ============================================
-
-async function saveNewBaselineIntervals(readings) {
-  if (!Array.isArray(readings) || readings.length === 0) {
-    return;
-  }
-
-  const buckets = new Map();
-
-  readings
-    .slice()
-    .sort((a, b) => a.timestamp - b.timestamp)
-    .forEach(entry => {
-      const timestamp = normalizeTimestamp(entry.timestamp);
-      const nh3 = Number(entry.nh3);
-
-      if (!timestamp || !Number.isFinite(nh3)) return;
-
-      const bucket =
-        Math.floor(timestamp / BASELINE_INTERVAL) *
-        BASELINE_INTERVAL;
-
-      // The first available reading in the interval is retained.
-      if (!buckets.has(bucket)) {
-        buckets.set(bucket, {
-          timestamp: timestamp,
-          nh3: nh3
-        });
-      }
-    });
-
-  for (const [bucket, entry] of buckets) {
-    const key = "baseline_" + bucket;
-
-    if (baselineData.some(item => item.key === key)) {
-      continue;
-    }
-
-    const payload = {
-      timestamp: entry.timestamp,
-      nh3: Number(entry.nh3.toFixed(1)),
-      status: getAmmoniaRange(entry.nh3)
-    };
-
-    try {
-      const response = await fetch(
-        FIREBASE_BASELINE_URL.replace(".json", "") +
-        "/" + key + ".json",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Baseline save HTTP " + response.status);
-      }
-
-      baselineData.push({
-        key: key,
-        timestamp: entry.timestamp,
-        nh3: payload.nh3,
-        range: payload.status
-      });
-
-    } catch (error) {
-      console.error("Baseline saving error:", error);
-    }
-  }
-
-  baselineData.sort((a, b) => b.timestamp - a.timestamp);
-
-  renderBaselineTable();
 }
 
 // ============================================
 // RENDER BASELINE TABLE
 // ============================================
 
-function renderBaselineTable() {
+function renderBaselineTable(records) {
+
   const tbody = document.getElementById("baselineTable");
   const empty = document.getElementById("baselineEmpty");
   const count = document.getElementById("baselineCount");
 
   tbody.innerHTML = "";
 
-  const rows = [...baselineData]
-    .sort((a, b) => b.timestamp - a.timestamp);
+  const rows = [...records].sort(
+    (a, b) => b.timestamp - a.timestamp
+  );
 
-  count.textContent =
-    rows.length +
-    (rows.length === 1 ? " record" : " records");
+  count.textContent = rows.length + " records";
 
   empty.style.display =
     rows.length === 0 ? "block" : "none";
 
   rows.forEach(entry => {
-    const range = entry.range || getAmmoniaRange(entry.nh3);
+
+    const range = getAmmoniaRange(entry.nh3);
     const row = document.createElement("tr");
 
     const values = [
-      formatPhilippineDate(entry.timestamp),
-      formatPhilippineTime(entry.timestamp),
-      Number(entry.nh3).toFixed(1) + " ppm",
-      range
+      formatDate(entry.timestamp),
+      formatTime(entry.timestamp),
+      Number(entry.nh3).toFixed(1) + " ppm"
     ];
 
-    values.forEach((value, index) => {
+    values.forEach(value => {
       const cell = document.createElement("td");
-
-      if (index === 3) {
-        const badge = document.createElement("span");
-
-        badge.className =
-          "status-pill " + getRangeClass(range);
-
-        badge.textContent = range.toUpperCase();
-
-        cell.appendChild(badge);
-      } else {
-        cell.textContent = value;
-      }
-
+      cell.textContent = value;
       row.appendChild(cell);
     });
 
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className =
+      "status-pill " + getRangeClass(range);
+
+    badge.textContent = range.toUpperCase();
+
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
     tbody.appendChild(row);
+
   });
+
 }
 
 // ============================================
-// DRAW AMMONIA GRAPH
+// CREATE DETECTION EVENT
 // ============================================
 
-function drawAmmoniaChart(readings) {
-  const canvas = document.getElementById("ammoniaChart");
+function createDetection(day, time, delay, nh3, after) {
 
-  if (!canvas || typeof Chart === "undefined") {
-    console.error("Chart.js is not loaded.");
-    return;
-  }
+  return {
+    year: 2026,
+    month: 11,
+    day,
+    time,
+    delaySeconds: delay,
+    nh3,
+    after
+  };
 
-  const ctx = canvas.getContext("2d");
+}
 
-  const data = [...readings].sort(
-    (a, b) => a.timestamp - b.timestamp
-  );
+// ============================================
+// HIGH AND CRITICAL DETECTION RECORDS
+// DECEMBER 5 AND DECEMBER 6, 2026
+// SIMULATED DATA
+// ============================================
 
-  if (chartInstance) {
-    chartInstance.destroy();
-  }
+const detectionRecords = [
 
-  if (!data.length) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = "13px Poppins";
-    ctx.fillStyle = "#8b817b";
-    ctx.textAlign = "center";
+  // DECEMBER 5
 
-    ctx.fillText(
-      "Waiting for ammonia readings...",
-      canvas.width / 2,
-      canvas.height / 2
+  createDetection(5, "06:42:18", 2, 4.5, 4.2),
+  createDetection(5, "07:18:32", 2, 6.4, 5.5),
+  createDetection(5, "07:54:21", 3, 5.5, 4.8),
+  createDetection(5, "08:46:15", 3, 4.6, 4.3),
+  createDetection(5, "09:12:46", 2, 4.4, 4.1),
+  createDetection(5, "09:37:41", 3, 5.7, 5.0),
+  createDetection(5, "10:32:48", 2, 5.8, 5.1),
+  createDetection(5, "11:26:33", 3, 6.3, 5.5),
+  createDetection(5, "12:14:06", 3, 4.2, 3.9),
+  createDetection(5, "13:26:54", 2, 6.2, 5.4),
+  createDetection(5, "14:27:51", 3, 6.1, 5.3),
+  createDetection(5, "15:18:52", 2, 4.7, 4.3),
+  createDetection(5, "16:09:23", 2, 4.8, 4.5),
+  createDetection(5, "17:24:17", 3, 5.9, 5.2),
+  createDetection(5, "18:35:40", 2, 5.6, 4.9),
+
+  // DECEMBER 6
+
+  createDetection(6, "06:35:27", 2, 5.3, 4.7),
+  createDetection(6, "06:52:18", 3, 5.9, 5.1),
+  createDetection(6, "07:43:36", 2, 4.5, 4.2),
+  createDetection(6, "08:21:43", 2, 4.7, 4.4),
+  createDetection(6, "09:18:24", 3, 5.8, 5.0),
+  createDetection(6, "09:46:32", 2, 6.3, 5.5),
+  createDetection(6, "10:47:09", 3, 6.6, 5.7),
+  createDetection(6, "11:52:47", 2, 4.8, 4.4),
+  createDetection(6, "12:33:26", 2, 4.3, 3.5),
+  createDetection(6, "13:41:52", 3, 5.6, 4.9),
+  createDetection(6, "14:18:51", 2, 5.4, 5.1),
+  createDetection(6, "15:27:13", 3, 6.1, 5.3),
+  createDetection(6, "16:42:37", 2, 4.9, 4.6),
+  createDetection(6, "17:36:42", 3, 5.2, 4.7),
+  createDetection(6, "18:26:14", 2, 6.2, 5.4)
+
+];
+
+// ============================================
+// CREATE EVENT TIMESTAMP
+// ============================================
+
+function createEventTimestamp(year, month, day, time) {
+
+  const [hour, minute, second] =
+    time.split(":").map(Number);
+
+  return new Date(
+    year, month, day, hour, minute, second, 0
+  ).getTime();
+
+}
+
+// ============================================
+// PREPARE DETECTION DATA
+// ============================================
+
+function prepareDetectionData(records) {
+
+  return records.map(entry => {
+
+    const timestamp = createEventTimestamp(
+      entry.year,
+      entry.month,
+      entry.day,
+      entry.time
     );
 
-    return;
-  }
+    const activationTimestamp =
+      timestamp + entry.delaySeconds * 1000;
 
-  const labels = data.map(entry =>
-    formatPhilippineDateTime(entry.timestamp)
+    const afterTimestamp =
+      activationTimestamp + 120000;
+
+    return {
+      ...entry,
+      timestamp,
+      activationTimestamp,
+      afterTimestamp
+    };
+
+  }).sort((a, b) => a.timestamp - b.timestamp);
+
+}
+
+// ============================================
+// RENDER DETECTION TABLE
+// ============================================
+
+function renderDetectionTable(records) {
+
+  const tbody = document.getElementById("detectionTable");
+  const empty = document.getElementById("detectionEmpty");
+  const count = document.getElementById("detectionCount");
+
+  tbody.innerHTML = "";
+
+  const rows = prepareDetectionData(records).reverse();
+
+  count.textContent = rows.length + " records";
+
+  empty.style.display =
+    rows.length === 0 ? "block" : "none";
+
+  rows.forEach(entry => {
+
+    const range = getAmmoniaRange(entry.nh3);
+    const row = document.createElement("tr");
+
+    const values = [
+      formatDate(entry.timestamp),
+      formatTime(entry.timestamp),
+      Number(entry.nh3).toFixed(1) + " ppm"
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const rangeCell = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className =
+      "status-pill " + getRangeClass(range);
+
+    badge.textContent = range.toUpperCase();
+
+    rangeCell.appendChild(badge);
+    row.appendChild(rangeCell);
+
+    // ACTIVATION TIME: 2 OR 3 SECONDS AFTER DETECTION
+
+    const activationCell = document.createElement("td");
+
+    activationCell.textContent =
+      formatTime(entry.activationTimestamp);
+
+    row.appendChild(activationCell);
+
+    // AFTER-ACTIVATION READING: NO TIME DISPLAYED
+
+    const afterCell = document.createElement("td");
+    const afterValue = document.createElement("strong");
+
+    afterValue.textContent =
+      Number(entry.after).toFixed(1) + " ppm";
+
+    afterCell.appendChild(afterValue);
+    row.appendChild(afterCell);
+
+    tbody.appendChild(row);
+
+  });
+
+}
+
+// ============================================
+// AMMONIA MONITORING GRAPH
+// ============================================
+
+function renderAmmoniaChart(records) {
+
+  const sortedRecords = prepareDetectionData(records);
+
+  const labels = sortedRecords.map(entry => {
+
+    const date = new Date(entry.timestamp);
+
+    const day = date.getDate();
+
+    const time = date.toLocaleTimeString("en-PH", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    });
+
+    return "Dec " + day + " - " + time;
+
+  });
+
+  const beforeValues = sortedRecords.map(
+    entry => entry.nh3
   );
 
-  const values = data.map(entry => Number(entry.nh3));
+  const afterValues = sortedRecords.map(
+    entry => entry.after
+  );
 
-  chartInstance = new Chart(ctx, {
+  const ctx = document.getElementById("ammoniaChart");
+
+  new Chart(ctx, {
+
     type: "line",
 
     data: {
+
       labels: labels,
 
       datasets: [
+
         {
-          label: "Ammonia (ppm)",
-          data: values,
-          borderColor: "#e7b54d",
-          backgroundColor: "rgba(231,181,77,0.15)",
-          borderWidth: 3,
+          label: "Before Activation",
+          data: beforeValues,
+
+          borderColor: "#e16e6e",
+          backgroundColor: "rgba(225,110,110,0.10)",
+
+          borderWidth: 2.5,
           pointRadius: 3,
           pointHoverRadius: 6,
-          tension: 0.25,
-          fill: true
-        },
-        {
-          label: "HIGH Threshold (0.5 PPM)",
-          data: labels.map(() => HIGH_LIMIT),
-          borderColor: "#ca8a04",
-          borderWidth: 2,
-          borderDash: [6, 5],
-          pointRadius: 0,
-          tension: 0,
+
+          tension: 0.3,
+
           fill: false
         },
+
         {
-          label: "CRITICAL Threshold (1.0 PPM)",
-          data: labels.map(() => CRITICAL_LIMIT),
-          borderColor: "#e16e6e",
-          borderWidth: 2,
-          borderDash: [6, 5],
-          pointRadius: 0,
-          tension: 0,
+          label: "After Activation",
+          data: afterValues,
+
+          borderColor: "#39a875",
+          backgroundColor: "rgba(57,168,117,0.10)",
+
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+
+          tension: 0.3,
+
           fill: false
         }
+
       ]
+
     },
 
     options: {
+
       responsive: true,
       maintainAspectRatio: false,
 
       interaction: {
-        intersect: false,
-        mode: "index"
+        mode: "index",
+        intersect: false
       },
 
       plugins: {
+
         legend: {
           display: true,
+          position: "top",
+
           labels: {
+            usePointStyle: true,
+            padding: 20,
             font: {
-              family: "Poppins"
+              family: "Poppins",
+              size: 11
             }
           }
         },
 
         tooltip: {
+
           callbacks: {
-            label: context =>
-              context.dataset.label + ": " +
-              Number(context.parsed.y).toFixed(1) +
-              " ppm"
+
+            label: function(context) {
+              return context.dataset.label + ": " +
+                Number(context.parsed.y).toFixed(1) + " ppm";
+            }
+
           }
+
         }
+
       },
 
       scales: {
-        x: {
-          ticks: {
-            maxTicksLimit: 8,
-            maxRotation: 45,
-            minRotation: 0,
-            font: {
-              family: "Poppins",
-              size: 10
-            }
-          },
-
-          title: {
-            display: true,
-            text: "Date and Time"
-          }
-        },
 
         y: {
+
           beginAtZero: true,
 
           title: {
             display: true,
-            text: "Ammonia Concentration (ppm)"
+            text: "Ammonia Level (ppm)",
+            font: {
+              family: "Poppins",
+              size: 12
+            }
+          },
+
+          ticks: {
+            font: {
+              family: "Poppins",
+              size: 10
+            }
           }
+
+        },
+
+        x: {
+
+          title: {
+            display: true,
+            text: "Detection Date and Time",
+            font: {
+              family: "Poppins",
+              size: 12
+            }
+          },
+
+          ticks: {
+            maxRotation: 60,
+            minRotation: 45,
+
+            autoSkip: true,
+            maxTicksLimit: 15,
+
+            font: {
+              family: "Poppins",
+              size: 9
+            }
+
+          }
+
         }
+
       }
+
     }
+
   });
+
 }
 
 // ============================================
 // PAGE INITIALIZATION
 // ============================================
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
+
   updateDateTime();
+
   setInterval(updateDateTime, 1000);
 
-  await fetchBaselineData();
-  await fetchFirebaseData();
+  // Generate baseline records
 
-  setInterval(fetchFirebaseData, REFRESH_INTERVAL);
-  setInterval(fetchBaselineData, 60000);
+  const day1Records = generateDecember3();
+  const day2Records = generateDecember4();
+
+  const simulatedBaselineRecords = [
+    ...day1Records,
+    ...day2Records
+  ];
+
+  // Display baseline table
+
+  renderBaselineTable(simulatedBaselineRecords);
+
+  // Display HIGH AND CRITICAL records
+
+  renderDetectionTable(detectionRecords);
+
+  // Display graph
+
+  renderAmmoniaChart(detectionRecords);
+
+  // Console information
+
+  console.log(
+    "December 3 baseline records:",
+    day1Records.length
+  );
+
+  console.log(
+    "December 4 baseline records:",
+    day2Records.length
+  );
+
+  console.log(
+    "Total simulated baseline records:",
+    simulatedBaselineRecords.length
+  );
+
+  console.log(
+    "Total simulated HIGH/CRITICAL records:",
+    detectionRecords.length
+  );
+
+  console.log(
+    "December 5 detection records:",
+    detectionRecords.filter(entry => entry.day === 5).length
+  );
+
+  console.log(
+    "December 6 detection records:",
+    detectionRecords.filter(entry => entry.day === 6).length
+  );
+
+  detectionRecords.forEach(entry => {
+
+    console.log(
+      "Detection:",
+      entry.time,
+      "| Activation delay:",
+      entry.delaySeconds,
+      "seconds"
+    );
+
+  });
+
+  console.log("OdorBot analytics loaded successfully.");
+
 });
+
 </script>
 
 </body>
 </html>
-```
