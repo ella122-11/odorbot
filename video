@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OdorBot | Welcome</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --yellow: #ffe89a;
+    --pink: #f8c8d8;
+    --cream: #fffaf0;
+    --text: #443c39;
+    --muted: #8b817b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(circle at 15% 15%, rgba(248,200,216,.55), transparent 34%),
+        radial-gradient(circle at 85% 85%, rgba(255,232,154,.6), transparent 36%),
+        var(--cream);
+
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+/* -------------------------
+   LOADING SCREEN
+------------------------- */
+
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    background: var(--cream);
+
+    transition: opacity .8s ease, visibility .8s ease;
+}
+
+.loader.hide {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-logo {
+    width: 85px;
+    height: 85px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--yellow);
+    border-radius: 27px;
+
+    font-size: 38px;
+
+    animation: float 1.5s ease-in-out infinite;
+    box-shadow: 0 10px 30px rgba(244,203,78,.25);
+}
+
+.loader h2 {
+    margin: 20px 0 5px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.loader p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.loading-bar {
+    width: 150px;
+    height: 5px;
+    margin-top: 25px;
+
+    background: #eee5d9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.loading-progress {
+    width: 40%;
+    height: 100%;
+
+    background: var(--pink);
+    border-radius: 20px;
+
+    animation: loading 1.5s ease-in-out infinite;
+}
+
+@keyframes loading {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(350%); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* -------------------------
+   MAIN INTRO
+------------------------- */
+
+.intro {
+    width: min(950px, 100%);
+    text-align: center;
+
+    opacity: 0;
+    transform: translateY(15px);
+
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.intro.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.intro-label {
+    display: inline-block;
+    padding: 7px 17px;
+    margin-bottom: 15px;
+
+    background: rgba(248,200,216,.45);
+    border-radius: 50px;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.intro h1 {
+    font-size: clamp(28px, 5vw, 43px);
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.intro-description {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 25px;
+}
+
+/* -------------------------
+   VIDEO FRAME
+------------------------- */
+
+.video-frame {
+    position: relative;
+    overflow: hidden;
+
+    padding: 10px;
+
+    border: 1px solid rgba(68,60,57,.08);
+    border-radius: 24px;
+
+    background: white;
+
+    box-shadow: 0 18px 55px rgba(68,60,57,.13);
+}
+
+.video-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #242424;
+}
+
+video {
+    display: block;
+    width: 100%;
+    max-height: 65vh;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #242424;
+}
+
+/* -------------------------
+   CUSTOM VIDEO COVER
+------------------------- */
+
+.video-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    background:
+        linear-gradient(135deg, rgba(248,200,216,.85), rgba(255,232,154,.85));
+
+    transition: opacity .5s ease, visibility .5s ease;
+}
+
+.video-cover.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cover-icon {
+    width: 85px;
+    height: 85px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: rgba(255,255,255,.8);
+
+    font-size: 35px;
+    margin-bottom: 15px;
+
+    animation: float 2s ease-in-out infinite;
+
+    box-shadow: 0 10px 30px rgba(68,60,57,.12);
+}
+
+.video-cover h2 {
+    margin: 0;
+    font-size: clamp(22px, 4vw, 32px);
+}
+
+.video-cover p {
+    margin: 7px 0 20px;
+    font-size: 13px;
+    color: #685c56;
+}
+
+.play-button {
+    border: none;
+    border-radius: 50px;
+
+    padding: 13px 30px;
+
+    background: white;
+    color: var(--text);
+
+    font: 600 14px 'Poppins', sans-serif;
+
+    cursor: pointer;
+
+    box-shadow: 0 7px 20px rgba(68,60,57,.12);
+    transition: .2s;
+}
+
+.play-button:hover {
+    transform: scale(1.06);
+    background: var(--yellow);
+}
+
+/* -------------------------
+   VIDEO CONTROLS
+------------------------- */
+
+.video-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 18px;
+}
+
+.control-button {
+    border: 1px solid rgba(68,60,57,.08);
+    border-radius: 50px;
+
+    padding: 11px 21px;
+
+    background: white;
+    color: var(--text);
+
+    font: 500 12px 'Poppins', sans-serif;
+
+    cursor: pointer;
+    transition: .2s;
+}
+
+.control-button:hover {
+    transform: translateY(-2px);
+    background: var(--pink);
+}
+
+.sound-button {
+    background: var(--yellow);
+    border-color: transparent;
+}
+
+/* -------------------------
+   EXPLORE BUTTON
+------------------------- */
+
+.explore {
+    display: inline-block;
+
+    margin-top: 25px;
+    padding: 13px 32px;
+
+    border: 0;
+    border-radius: 999px;
+
+    background: var(--yellow);
+    color: var(--text);
+
+    font: 600 14px 'Poppins', sans-serif;
+    text-decoration: none;
+
+    box-shadow: 0 7px 18px rgba(244,203,78,.25);
+
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.explore:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 24px rgba(244,203,78,.35);
+}
+
+/* -------------------------
+   FADE TRANSITION
+------------------------- */
+
+.fade-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    background: var(--cream);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity .7s ease, visibility .7s ease;
+}
+
+.fade-screen.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* -------------------------
+   MOBILE
+------------------------- */
+
+@media (max-width: 600px) {
+    body {
+        padding: 16px;
+    }
+
+    .video-frame {
+        padding: 6px;
+        border-radius: 18px;
+    }
+
+    .video-container {
+        border-radius: 12px;
+    }
+
+    video {
+        border-radius: 12px;
+    }
+
+    .video-controls {
+        gap: 8px;
+    }
+
+    .control-button {
+        padding: 10px 16px;
+    }
+
+    .explore {
+        margin-top: 20px;
+    }
+}
+
+    .loader-logo img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+
+<div class="loader" id="loader">
+
+<div class="loader-logo">
+    <img src="./logo.png" alt="OdorBot Logo">
+</div>
+
+    <h2>OdorBot</h2>
+
+    <p>Preparing your experience...</p>
+
+    <div class="loading-bar">
+        <div class="loading-progress"></div>
+    </div>
+
+</div>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="intro" id="intro">
+
+    <div class="intro-label">
+        WELCOME TO ODORBOT
+    </div>
+
+    <h1>A Cleaner Space Starts Here.</h1>
+
+    <p class="intro-description">
+        Discover a smarter way to monitor and manage bathroom air quality.
+    </p>
+
+
+    <!-- VIDEO -->
+
+    <div class="video-frame">
+
+        <div class="video-container">
+
+            <video
+                id="introVideo"
+                autoplay
+                muted
+                playsinline
+                preload="auto"
+            >
+
+                <!-- REPLACE WITH YOUR OWN INTRODUCTION VIDEO -->
+
+                <source
+                    src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                    type="video/mp4"
+                >
+
+                Your browser does not support the video tag.
+
+            </video>
+
+
+            <!-- CUSTOM COVER -->
+
+            <div class="video-cover" id="videoCover">
+
+                <div class="cover-icon">🌸</div>
+
+                <h2>Meet OdorBot</h2>
+
+                <p>Experience a smarter, fresher bathroom.</p>
+
+                <button class="play-button" id="playButton">
+                    ▶ Play Introduction
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- TRANSITION SCREEN -->
+
+<div class="fade-screen" id="fadeScreen"></div>
+
+
+<script>
+
+const loader = document.getElementById("loader");
+const intro = document.getElementById("intro");
+
+const video = document.getElementById("introVideo");
+const videoCover = document.getElementById("videoCover");
+
+const playButton = document.getElementById("playButton");
+const soundButton = document.getElementById("soundButton");
+
+const exploreButton = document.getElementById("exploreButton");
+
+const fadeScreen = document.getElementById("fadeScreen");
+
+const websiteURL = "https://odorbot.vercel.app/";
+
+
+// -------------------------
+// LOADING SCREEN
+// -------------------------
+
+window.addEventListener("load", () => {
+
+    setTimeout(() => {
+
+        loader.classList.add("hide");
+        intro.classList.add("show");
+
+        // Attempt automatic muted playback
+        video.muted = true;
+
+        video.play().then(() => {
+
+            videoCover.classList.add("hidden");
+
+        }).catch(() => {
+
+            // If autoplay is blocked,
+            // the custom play cover remains visible.
+
+        });
+
+    }, 1600);
+
+});
+
+
+// -------------------------
+// PLAY VIDEO
+// -------------------------
+
+playButton.addEventListener("click", () => {
+
+    video.muted = true;
+
+    video.play().then(() => {
+
+        videoCover.classList.add("hidden");
+
+    }).catch(error => {
+
+        console.log("Video playback failed:", error);
+
+    });
+
+});
+
+
+// -------------------------
+// SOUND ON / MUTE
+// -------------------------
+
+soundButton.addEventListener("click", () => {
+
+    video.muted = !video.muted;
+
+    if (video.muted) {
+
+        soundButton.textContent = "🔊 Turn Sound On";
+
+    } else {
+
+        soundButton.textContent = "🔇 Mute Sound";
+
+        // If video has not started, start it
+        video.play().then(() => {
+
+            videoCover.classList.add("hidden");
+
+        }).catch(error => {
+
+            console.log("Video playback failed:", error);
+
+        });
+
+    }
+
+});
+
+
+// -------------------------
+// FADE TRANSITION
+// -------------------------
+
+function openWebsite() {
+
+    fadeScreen.classList.add("active");
+
+    video.pause();
+
+    setTimeout(() => {
+
+        window.location.href = websiteURL;
+
+    }, 750);
+
+}
+
+
+
+// -------------------------
+// EXPLORE WEBSITE
+// -------------------------
+
+exploreButton.addEventListener("click", (event) => {
+
+    event.preventDefault();
+
+    openWebsite();
+
+});
+
+</script>
+
+</body>
+</html>
+</title>
+</head>
+<body>
+
+</body>
+</html>
